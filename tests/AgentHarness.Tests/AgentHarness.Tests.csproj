@@ -9,8 +9,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../evaluation/AgentHarness.Evaluation/AgentHarness.Evaluation.csproj" />
-    <PackageReference Include="AgentHarness.Core" Version="[$(HarnessVersion)]" />
-    <PackageReference Include="AgentHarness.Adapters" Version="[$(HarnessVersion)]" />
-    <ProjectReference Include="../../src/AgentHarness.EvalCli/AgentHarness.EvalCli.csproj" />
   </ItemGroup>
 </Project>
