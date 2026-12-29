@@ -1,7 +1,7 @@
+using AgentHarness.Protocol;
 using AgentHarness.Tests.Models;
 using AgentHarness.Adapters.SkillCatalog;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Runs;
 using Xunit;
 

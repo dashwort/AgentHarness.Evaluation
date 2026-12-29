@@ -1,12 +1,15 @@
 <Project>
   <PropertyGroup>
-    <AllowedHarnessReferences Condition="'$(MSBuildProjectName)' == 'AgentHarness.Evaluation'">|AgentHarness.Core|AgentHarness.Adapters|</AllowedHarnessReferences>
+    <AllowedHarnessReferences Condition="'$(MSBuildProjectName)' == 'AgentHarness.Evaluation'">|AgentHarness.Domain|AgentHarness.Ports|AgentHarness.Composition|AgentHarness.Protocol|</AllowedHarnessReferences>
+    <AllowedHarnessReferences Condition="'$(MSBuildProjectName)' == 'AgentHarness.EvalCli'">|AgentHarness.Domain|AgentHarness.Ports|AgentHarness.Composition|AgentHarness.Evaluation|AgentHarness.Protocol|</AllowedHarnessReferences>
   </PropertyGroup>
-  <Target Name="CheckHarnessReferences" BeforeTargets="ResolveProjectReferences"
+  <Target Name="CheckHarnessReferences" BeforeTargets="IncludeTransitiveProjectReferences;ResolveProjectReferences"
           Condition="'$(AllowedHarnessReferences)' != ''">
     <ItemGroup>
       <ForbiddenHarnessReference Include="@(ProjectReference)"
         Condition="'%(ProjectReference.OutputItemType)' != 'Analyzer' and !$([System.String]::Copy('$(AllowedHarnessReferences)').Contains('|%(ProjectReference.Filename)|'))" />
+      <ForbiddenHarnessReference Include="@(PackageReference)"
+        Condition="$([System.String]::Copy('%(PackageReference.Identity)').ToUpperInvariant().StartsWith('AGENTHARNESS.')) and !$([System.String]::Copy('$(AllowedHarnessReferences)').ToUpperInvariant().Contains($([System.String]::Copy('|%(PackageReference.Identity)|').ToUpperInvariant())))" />
     </ItemGroup>
     <Error Condition="'@(ForbiddenHarnessReference)' != ''"
            Text="$(MSBuildProjectName) cannot reference @(ForbiddenHarnessReference). Use a Core port or wire dependencies at the application boundary." />

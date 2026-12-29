@@ -1,18 +1,41 @@
-using AgentHarness.Core.Domain;
+using AgentHarness.Protocol;
+using System.Text.Json;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Runs;
 
 namespace AgentHarness.Evaluation.Replay;
 
-internal record Tape(string Task, int Repeat, string Version, Turn[] Turns)
+internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int Format)
 {
+    internal const int CurrentFormat = 2;
+
+    internal static Tape Read(string json)
+    {
+        try
+        {
+            var tape = JsonSerializer.Deserialize<Tape>(json, Wire.Json)
+                ?? throw new InvalidDataException("Missing recording.");
+
+            return tape;
+        }
+        catch (JsonException error)
+        {
+            throw new InvalidDataException("Invalid recording format.", error);
+        }
+    }
+
     // A turn may contain several failed attempts followed by one complete reply.
     /// <summary>Performs validate.</summary>
     public void Validate(Limits limits, Trial original)
     {
-        // Cancellation exits the runner before it commits the current call to metrics.
+        if (Format != CurrentFormat)
+        {
+            throw new InvalidDataException("Unsupported recording format.");
+        }
+
         var interrupted = Turns is [.., { Failure: "interrupted" }];
 
-        var expected = original.Metrics.ModelCalls + (interrupted ? 1 : 0);
+        var expected = original.Metrics.ModelCalls;
 
         if (Turns == null || Turns.Length != expected || Turns.Length > limits.Turns * (limits.Retries + 1))
         {
@@ -35,6 +58,8 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns)
                 throw new InvalidDataException("Expected one response or failure per attempt.");
             }
 
+            ValidatePayload(attempt);
+
             if (retries == 0 && ++turns > limits.Turns)
             {
                 throw new InvalidDataException("Turn limit exceeded.");
@@ -48,6 +73,22 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns)
             }
 
             retries = ValidateFailure(attempt.Failure, retries, i, Turns.Length, limits.Retries);
+        }
+    }
+
+    private static void ValidatePayload(Turn attempt)
+    {
+        if (attempt.Response != null)
+        {
+            if (attempt.Usage != null || attempt.Response.Any(delta => delta == null))
+            {
+                throw new InvalidDataException("Invalid recorded response.");
+            }
+        }
+
+        if (attempt.Usage is { Input: < 0 } or { Output: < 0 })
+        {
+            throw new InvalidDataException("Invalid token counts for interrupted model attempt.");
         }
     }
 

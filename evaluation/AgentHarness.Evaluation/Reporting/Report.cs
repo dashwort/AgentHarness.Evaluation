@@ -1,4 +1,4 @@
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Runs;
 using AgentHarness.Evaluation.Validation;
 
@@ -6,7 +6,7 @@ namespace AgentHarness.Evaluation.Reporting;
 
 /// <summary>Provides report for the agent runtime.</summary>
 public record Report(string Name, string Suite, string Model, string Revision, string TaskVersion,
-    DateTimeOffset Created, Limits Limits, Trial[] Rows, RunConfiguration? Configuration = null,
+    DateTimeOffset Created, Limits Limits, Trial[] Rows, RunConfiguration Configuration,
     string? RunId = null, string? ReplayedFrom = null)
 {
     /// <summary>Performs consistency.</summary>

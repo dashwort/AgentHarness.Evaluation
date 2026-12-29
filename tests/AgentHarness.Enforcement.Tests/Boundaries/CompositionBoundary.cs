@@ -1,5 +1,5 @@
 using AgentHarness.Adapters.Models;
-using AgentHarness.Core.Application;
+using AgentHarness.Application;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis;
@@ -45,7 +45,7 @@ internal static class CompositionBoundary
     private static bool IsPortAdapter(INamedTypeSymbol? type)
     {
         var result = type?.ContainingAssembly.Name == "AgentHarness.Adapters"
-            && type.AllInterfaces.Any(contract => contract.ContainingAssembly.Name == "AgentHarness.Core");
+            && type.AllInterfaces.Any(contract => contract.ContainingAssembly.Name == "AgentHarness.Ports");
 
         return result;
     }

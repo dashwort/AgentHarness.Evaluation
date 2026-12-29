@@ -1,7 +1,5 @@
-using System.Text.Json.Serialization;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 
 namespace AgentHarness.Evaluation.Replay;
 
-internal record Turn(string InputHash, Delta? Response,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Failure = null);
+internal sealed record Turn(string InputHash, Delta[]? Response, string? Failure = null, FailedUsage? Usage = null);

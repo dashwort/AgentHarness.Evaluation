@@ -8,6 +8,11 @@ public static class ComparisonMetrics
     /// <summary>Returns overall and grouped measurements for matching reports.</summary>
     public static ComparisonGroup[] Groups(Report baseline, Report candidate)
     {
+        if ((baseline.ReplayedFrom == null) != (candidate.ReplayedFrom == null))
+        {
+            throw new InvalidOperationException("Compare timings from two live runs or two replays.");
+        }
+
         if (baseline.Configuration != candidate.Configuration || baseline.Limits != candidate.Limits || baseline.Model != candidate.Model)
         {
             throw new InvalidOperationException("Match provider settings, model and limits before comparing performance.");

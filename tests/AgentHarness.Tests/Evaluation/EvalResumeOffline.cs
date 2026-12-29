@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Tests.Evaluation;
 

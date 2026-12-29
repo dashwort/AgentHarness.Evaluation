@@ -1,5 +1,5 @@
+using AgentHarness.Protocol;
 using System.Security.Cryptography;
-using AgentHarness.Core.Application;
 
 namespace AgentHarness.Evaluation.Runs;
 

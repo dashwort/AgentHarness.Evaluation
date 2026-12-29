@@ -1,8 +1,8 @@
+using AgentHarness.Protocol;
 using AgentHarness.Evaluation.ScenarioCatalog;
 using AgentHarness.Tests.Models;
 using AgentHarness.Adapters.SkillCatalog;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Runs;
 using Xunit;
 
@@ -148,13 +148,13 @@ public sealed class ReliabilityTests : IDisposable
 
         Assert.Equal(1, mixed.Consistency().Flaky);
 
-        Assert.Contains("Flaky", Benchmark.Html(mixed));
+        Assert.Contains("Flaky", ReportRenderer.Html(mixed));
 
-        Assert.Contains("referenceTool", Benchmark.Csv(mixed));
+        Assert.Contains("referenceTool", ReportRenderer.Csv(mixed));
 
-        Assert.Contains("exactFormat", Benchmark.Csv(mixed));
+        Assert.Contains("exactFormat", ReportRenderer.Csv(mixed));
 
-        Assert.Contains("toolUse", Benchmark.Csv(mixed));
+        Assert.Contains("toolUse", ReportRenderer.Csv(mixed));
     }
 
     [Fact]

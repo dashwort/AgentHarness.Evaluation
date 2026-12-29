@@ -1,6 +1,6 @@
+using AgentHarness.Protocol;
 using System.Text.Json;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Simulation;
 
 namespace AgentHarness.Evaluation.ScenarioCatalog;

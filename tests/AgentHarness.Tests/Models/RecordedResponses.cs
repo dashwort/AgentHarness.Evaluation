@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using AgentHarness.Adapters.Models;
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Tests.Models;
 

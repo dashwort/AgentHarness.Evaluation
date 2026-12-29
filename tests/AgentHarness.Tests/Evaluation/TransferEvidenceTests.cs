@@ -1,5 +1,5 @@
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Protocol;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.ScenarioCatalog;
 using AgentHarness.Evaluation.Validation;
 using Xunit;
@@ -87,9 +87,14 @@ public class TransferEvidenceTests
 
     private static State Record(State state, Call action, string text)
     {
+        var result = new Message("user", action.Name + " ok: " + text)
+        {
+            Receipt = new(action.Name, ToolResultCode.Success)
+        };
+
         var updated = state with
         {
-            History = state.History.Add(new("assistant", Wire.Encode(action))).Add(new("user", action.Name + " ok: " + text))
+            History = state.History.Add(new("assistant", Wire.Encode(action))).Add(result)
         };
 
         return updated;

@@ -5,6 +5,20 @@ namespace AgentHarness.Tests.Cli;
 
 public class CommandLineTests
 {
+    [Theory]
+    [InlineData("execution")]
+    [InlineData("workspace")]
+    [InlineData("trust-project")]
+    [InlineData("mcp")]
+    [InlineData("json")]
+    [InlineData("network")]
+    [InlineData("access")]
+    [InlineData("id")]
+    public void RejectsUnsupportedRuntimeSettingsDuringParsing(string key)
+    {
+        Assert.Throws<ArgumentException>(() => Options.Parse(["run", "--" + key, "true"]));
+    }
+
     [Fact]
     public void RejectsIncompleteAndConflictingReplayOptions()
     {

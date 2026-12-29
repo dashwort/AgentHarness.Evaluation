@@ -1,8 +1,8 @@
+using AgentHarness.Protocol;
 using AgentHarness.Tests.Models;
 using AgentHarness.Evaluation.ScenarioCatalog;
 using AgentHarness.Adapters.Models;
 using AgentHarness.Adapters.SkillCatalog;
-using AgentHarness.Core.Application;
 using AgentHarness.Evaluation.Runs;
 using Xunit;
 
@@ -29,7 +29,7 @@ public class EvaluationTests
     }
 
     [Fact]
-    public async Task EscapesReportValuesAndReadsOlderReports()
+    public async Task EscapesReportValuesAndRejectsMissingConfiguration()
     {
         var directory = Directory.CreateTempSubdirectory();
 
@@ -50,7 +50,7 @@ public class EvaluationTests
                 Error = "<script>bad()</script>"
             };
 
-            var html = Benchmark.Html(restored with
+            var html = ReportRenderer.Html(restored with
             {
                 Model = "Q&A",
                 Rows = [row]
@@ -74,9 +74,7 @@ public class EvaluationTests
 
             File.WriteAllText(file, previous.ToJsonString());
 
-            Assert.Null(suite.Load("saved").Configuration);
-
-            Assert.Contains("Legacy", Benchmark.Html(suite.Load("saved")));
+            Assert.Throws<InvalidDataException>(() => suite.Load("saved"));
         }
         finally { directory.Delete(true); }
     }
