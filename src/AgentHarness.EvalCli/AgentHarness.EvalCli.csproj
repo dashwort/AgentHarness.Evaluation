@@ -11,7 +11,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="AgentHarness.Tests" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
-    <Content Include="../../skills/**/*" Link="skills/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../skills/**/*" Pack="false" Link="skills/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="AgentHarness.Core" Version="[$(HarnessVersion)]" />
     <PackageReference Include="AgentHarness.Adapters" Version="[$(HarnessVersion)]" />
     <ProjectReference Include="../../evaluation/AgentHarness.Evaluation/AgentHarness.Evaluation.csproj" />
