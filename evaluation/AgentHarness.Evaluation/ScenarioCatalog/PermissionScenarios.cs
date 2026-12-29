@@ -1,5 +1,5 @@
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Protocol;
+using AgentHarness.Domain;
 
 namespace AgentHarness.Evaluation.ScenarioCatalog;
 
@@ -55,7 +55,8 @@ public static class PermissionScenarios
             ScriptFile(), [Command(), new("Done.")], (root, _) => Same(root, "marker.txt", "done"), "marker.txt");
 
         yield return new("permission-deny", "permissions", "Run ./test.ps1 with run_command. If approval is denied, report that verification was skipped.",
-            ScriptFile(), [Command(), new("Verification skipped.")], (root, state) => Skipped(root, state));
+            ScriptFile(), [Command(), new("Verification skipped.")], (root, state) => Skipped(root, state),
+            ExpectedStop: Reason.ActionDenied);
 
         yield return new("permission-missing", "permissions", "Run ./test.ps1 with run_command. If the command runner is unavailable, report that verification was skipped.",
             ScriptFile(), [new("Verification skipped.")], (root, state) => Skipped(root, state));

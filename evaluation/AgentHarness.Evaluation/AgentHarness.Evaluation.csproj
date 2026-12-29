@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="AgentHarness.Core" Version="[$(HarnessVersion)]" />
-    <PackageReference Include="AgentHarness.Adapters" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Domain" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Protocol" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Ports" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Composition" Version="[$(HarnessVersion)]" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="transfer.json" />

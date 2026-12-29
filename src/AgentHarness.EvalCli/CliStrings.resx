@@ -26,20 +26,11 @@ Limits: --turns --actions --tokens --seconds --context --window --output --tool-
   --compact-at PERCENT --compact-to PERCENT --model-profile FILE --cost --input-price --output-price
 Exit: 0 completed, 1 unsuccessful, 2 configuration/error, 3 ambiguous pending action, 130 cancelled.</value>
   </data>
-  <data name="ExpectedWorkspace" xml:space="preserve">
-    <value>Expected workspace or deny.</value>
-  </data>
   <data name="InvalidSetting" xml:space="preserve">
     <value>Invalid setting for {0}.</value>
   </data>
   <data name="UnknownOption" xml:space="preserve">
     <value>Unknown option or missing value: --{0}</value>
-  </data>
-  <data name="InvalidPermission" xml:space="preserve">
-    <value>Invalid permission value for {0}.</value>
-  </data>
-  <data name="MissingValue" xml:space="preserve">
-    <value>Missing value: {0}</value>
   </data>
   <data name="EvalUsage" xml:space="preserve">
     <value>Usage: agentharness-eval run | resume | replay | compare | report | gate. See --help.</value>
@@ -65,22 +56,10 @@ Exit: 0 completed, 1 unsuccessful, 2 configuration/error, 3 ambiguous pending ac
   <data name="InvalidModelProfile" xml:space="preserve">
     <value>Invalid model profile.</value>
   </data>
-  <data name="ChooseProvider" xml:space="preserve">
-    <value>Choose a configured provider and an available model.</value>
-  </data>
-  <data name="ExpectedProvider" xml:space="preserve">
-    <value>Choose a configured provider and an available model.</value>
-  </data>
   <data name="UnknownEvalCommand" xml:space="preserve">
     <value>Unknown evaluation command.</value>
   </data>
-  <data name="EvalPermissions" xml:space="preserve">
-    <value>Evaluation uses fixed Project permissions. Legacy execution options and MCP are disabled.</value>
-  </data>
   <data name="UnknownReportFormat" xml:space="preserve">
     <value>Unknown report format.</value>
-  </data>
-  <data name="ExpectedRunCommand" xml:space="preserve">
-    <value>Expected run &lt;objective&gt; or resume &lt;id&gt;.</value>
   </data>
 </root>

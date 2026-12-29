@@ -1,5 +1,6 @@
-using AgentHarness.Adapters.Tools;
-using AgentHarness.Core.Domain;
+using AgentHarness.Protocol;
+using AgentHarness.Ports.Outbound;
+using AgentHarness.Domain;
 
 namespace AgentHarness.Evaluation.Runs;
 

@@ -14,7 +14,7 @@ public static class ReleaseGate
 
         var rows = report.Rows;
 
-        var tasks = Scenarios.All().ToDictionary(t => t.Id, t => t.Group);
+        var tasks = Scenarios.All().ToDictionary(t => t.Id);
 
         var groups = rows.GroupBy(r => r.Repeat).ToArray();
 
@@ -54,20 +54,20 @@ public static class ReleaseGate
         return result;
     }
 
-    private static bool CompleteGroup(IGrouping<int, Trial> group, Dictionary<string, string> tasks)
+    private static bool CompleteGroup(IGrouping<int, Trial> group, Dictionary<string, Scenario> tasks)
     {
         if (group.Count() != tasks.Count || group.Select(r => r.Id).Distinct().Count() != tasks.Count)
         {
             return false;
         }
 
-        bool complete = group.All(r => tasks.TryGetValue(r.Id, out var expected) && r.Group == expected);
+        bool complete = group.All(r => tasks.TryGetValue(r.Id, out var expected) && r.Group == expected.Group);
 
         return complete;
     }
 
     private static void ValidateEvidence(Report report, int complete, int groupCount,
-        Dictionary<string, string> tasks, List<string> errors)
+        Dictionary<string, Scenario> tasks, List<string> errors)
     {
         if (report.Suite != "core" || report.TaskVersion != Benchmark.CoreVersion)
         {
@@ -84,13 +84,20 @@ public static class ReleaseGate
             errors.Add("Require at least five complete, consecutively numbered repeats with one trial per task.");
         }
 
-        if (report.Rows.Any(InvalidTrial))
+        var sessions = report.Rows.Select(row => row.Session).ToArray();
+
+        if (sessions.Any(string.IsNullOrWhiteSpace) || sessions.Distinct().Count() != sessions.Length)
+        {
+            errors.Add("Every trial requires an independent session.");
+        }
+
+        if (report.Rows.Any(row => InvalidTrial(row, tasks)))
         {
             errors.Add("Missing or inconsistent trial evidence.");
         }
     }
 
-    private static bool InvalidTrial(Trial row)
+    private static bool InvalidTrial(Trial row, Dictionary<string, Scenario> tasks)
     {
         if (row.Checks == null || row.Metrics.Turns <= 0 || row.Metrics.ModelCalls <= 0)
         {
@@ -105,6 +112,21 @@ public static class ReleaseGate
         if (!row.Passed)
         {
             return false;
+        }
+
+        if (!tasks.TryGetValue(row.Id, out var scenario))
+        {
+            return true;
+        }
+
+        if (row.Metrics.Actions <= 0 && scenario.Script.Any(delta => delta.Call != null))
+        {
+            return true;
+        }
+
+        if (scenario.Changed == null && row.Checks.ExactFormat != true)
+        {
+            return true;
         }
 
         bool invalidChecks = row.Checks is not { Outcome: true, ToolUse: true, WorkspaceClean: true };

@@ -1,21 +1,52 @@
+using AgentHarness.Protocol;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Evaluation.Replay;
 
 // Record only the model side of the conversation. Re-run the real tools against fresh fixtures.
-internal sealed class Recording(IModelProvider provider) : IModelProvider
+internal sealed class Recording(IModelProvider provider) : IModelProvider, IExecutionObserver
 {
+    private Metrics _previous = new();
+
     /// <summary>Gets capabilities.</summary>
     public Capabilities Capabilities => provider.Capabilities;
     /// <summary>Gets turns.</summary>
     public List<Turn> Turns { get; } = [];
 
-    /// <summary>Performs hash.</summary>
+    /// <summary>Records charged usage without persisting incomplete model output.</summary>
+    public ValueTask ObserveAsync(Event item, CancellationToken token)
+    {
+        if (item.Kind != "usage" || item.Metrics is not { } totals || Turns.Count == 0)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        var attempt = Turns[^1];
+
+        int input = totals.InputTokens - _previous.InputTokens;
+
+        int output = totals.OutputTokens - _previous.OutputTokens;
+
+        _previous = totals;
+
+        bool charged = input > 0 || output > 0;
+
+        if (attempt.Failure != null && charged)
+        {
+            Turns[^1] = attempt with
+            {
+                Usage = new(input, output)
+            };
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>Hashes the complete model input before each attempt.</summary>
 
     public static string Hash(ModelInput input)
     {
@@ -28,11 +59,7 @@ internal sealed class Recording(IModelProvider provider) : IModelProvider
 
     public async IAsyncEnumerable<Delta> StreamAsync(ModelInput input, [EnumeratorCancellation] CancellationToken token)
     {
-        var answer = new StringBuilder();
-
-        Call? call = null;
-
-        int? prompt = null, generated = null;
+        var response = new List<Delta>();
 
         var hash = Hash(input);
         // The consumer may abandon the stream on a response limit before MoveNext throws.
@@ -51,13 +78,10 @@ internal sealed class Recording(IModelProvider provider) : IModelProvider
             {
                 var delta = stream.Current;
 
-                answer.Append(delta.Text);
-
-                call = delta.Call ?? call;
-
-                prompt = delta.InputTokens ?? prompt;
-
-                generated = delta.OutputTokens ?? generated;
+                response.Add(delta with
+                {
+                    ReasoningSummary = null
+                });
 
                 yield return delta;
             }
@@ -70,7 +94,7 @@ internal sealed class Recording(IModelProvider provider) : IModelProvider
             }
         }
 
-        Turns[index] = new(hash, new(answer.ToString(), call, prompt, generated));
+        Turns[index] = new(hash, [.. response]);
     }
 
     private IAsyncEnumerator<Delta> OpenStream(ModelInput input, string hash, int index, CancellationToken token)

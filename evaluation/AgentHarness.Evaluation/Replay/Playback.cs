@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Evaluation.Replay;
 
@@ -36,10 +36,20 @@ internal sealed class Playback(Tape tape, Capabilities capabilities) : IModelPro
 
         if (attempt.Response != null)
         {
-            yield return attempt.Response;
+            foreach (var delta in attempt.Response)
+            {
+                token.ThrowIfCancellationRequested();
+
+                yield return delta;
+            }
         }
         else
         {
+            if (attempt.Usage != null)
+            {
+                yield return new Delta(InputTokens: attempt.Usage.Input, OutputTokens: attempt.Usage.Output);
+            }
+
             throw attempt.Failure switch
             {
                 "http" => new HttpRequestException(),

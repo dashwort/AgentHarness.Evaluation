@@ -1,11 +1,12 @@
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Protocol;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 using AgentHarness.Evaluation.Simulation;
 
 namespace AgentHarness.Evaluation.ScenarioCatalog;
 
-internal sealed class TransferTools(IToolRegistry registry, IToolExecutor workspace, IPermissionPolicy policy, SimulatedService service)
-    : IToolRegistry, IToolExecutor, IPermissionPolicy
+internal sealed class TransferTools(IToolSet workspace, IPermissionPolicy policy, SimulatedService service)
+    : IToolSet
 {
     private static readonly Tool[] SimTools =
     [
@@ -16,29 +17,25 @@ internal sealed class TransferTools(IToolRegistry registry, IToolExecutor worksp
             """{"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"},"version":{"type":"integer"}},"required":["key","value","version"]}""", true)
     ];
 
-    public IReadOnlyList<Tool> Tools => [.. registry.Tools, .. SimTools];
+    public IReadOnlyList<Tool> Tools => [.. workspace.Tools, .. SimTools];
 
-    public string Summary => policy.Summary;
-
-    public ValueTask<bool> AllowAsync(Call call, CancellationToken token)
-    {
-        if (call.Name is "sim_list" or "sim_read" or "sim_write")
-        {
-            string name = call.Name == "sim_write" ? BuiltinToolNames.WriteFile : BuiltinToolNames.ReadFile;
-
-            var allowed = policy.AllowAsync(new(name, """{"path":"."}"""), token);
-
-            return allowed;
-        }
-
-        var result = policy.AllowAsync(call, token);
-
-        return result;
-    }
+    public string Summary => workspace.Summary;
 
     public async ValueTask<Output> ExecuteAsync(Call call, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+
+        if (SimTools.Any(tool => tool.Name == call.Name))
+        {
+            string name = call.Name == "sim_write" ? BuiltinToolNames.WriteFile : BuiltinToolNames.ReadFile;
+
+            if (!await policy.AllowAsync(new(name, """{"path":"."}"""), token))
+            {
+                var denied = new Output("Permission denied.", true, Denied: true);
+
+                return denied;
+            }
+        }
 
         if (call.Name == "sim_list")
         {

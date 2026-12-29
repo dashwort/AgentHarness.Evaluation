@@ -1,9 +1,8 @@
-using AgentHarness.Adapters.SkillCatalog;
+using AgentHarness.Protocol;
 using AgentHarness.EvalCli.Configuration;
 using AgentHarness.EvalCli.Localization;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
-using AgentHarness.Core.Ports.Outbound;
+using AgentHarness.Domain;
+using AgentHarness.Ports.Outbound;
 using AgentHarness.Evaluation.Reporting;
 using AgentHarness.Evaluation.Runs;
 using AgentHarness.Evaluation.Validation;
@@ -13,7 +12,7 @@ namespace AgentHarness.EvalCli.Evaluation;
 internal sealed class CliEvaluation(Dictionary<string, string> initialOptions, List<string> initialWords)
     : CliSettings(initialOptions, initialWords)
 {
-    public async Task<int> Evaluate(string home, Skills skills, IModelProvider? model, Limits limits, CancellationToken token)
+    public async Task<int> Evaluate(string home, ISkillCatalog skills, IModelProvider? model, Limits limits, CancellationToken token)
     {
         var benchmark = new Benchmark(Get("results", Path.Combine(home, "results")), skills);
 
@@ -64,19 +63,6 @@ internal sealed class CliEvaluation(Dictionary<string, string> initialOptions, L
         }
     }
 
-    bool HasEvaluationPermissions()
-    {
-        bool filesystem = Flag("no-filesystem") || Flag("network");
-
-        bool external = Flag("git-push") || Flag("external-messaging");
-
-        bool restrictions = Flag("no-commands") || Flag("review-files");
-
-        bool permissions = filesystem || external || restrictions;
-
-        return permissions;
-    }
-
     static int Status(Report report)
     {
         int code = 1;
@@ -91,19 +77,6 @@ internal sealed class CliEvaluation(Dictionary<string, string> initialOptions, L
 
     async Task<int> EvaluateRun(Benchmark benchmark, string name, IModelProvider? model, Limits limits, CancellationToken token)
     {
-        bool permissions = HasEvaluationPermissions();
-
-        bool wrongMode = !Get("access", "Project").Equals("Project", StringComparison.OrdinalIgnoreCase);
-
-        bool legacy = options.ContainsKey("execution") || Get("suite", "core") == "managed";
-
-        bool restricted = permissions || legacy;
-
-        if (wrongMode || restricted || options.ContainsKey("mcp"))
-        {
-            throw new ArgumentException(CliText.Get("EvalPermissions"));
-        }
-
         var report = await benchmark.Run(Get("suite", "core"), Number("repeat", 1), name, model,
             options.GetValueOrDefault("task"), limits, token);
 
@@ -165,9 +138,9 @@ internal sealed class CliEvaluation(Dictionary<string, string> initialOptions, L
 
         string output = format switch
         {
-            "html" => Benchmark.Html(saved),
+            "html" => ReportRenderer.Html(saved),
             "json" => Wire.Encode(saved),
-            "csv" => Benchmark.Csv(saved),
+            "csv" => ReportRenderer.Csv(saved),
             _ => throw new ArgumentException(CliText.Get("UnknownReportFormat"))
         };
 

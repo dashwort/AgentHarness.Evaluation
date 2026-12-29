@@ -1,4 +1,4 @@
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using AgentHarness.Evaluation.Validation;
 
 namespace AgentHarness.Evaluation.Runs;

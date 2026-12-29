@@ -1,8 +1,9 @@
+using AgentHarness.Evaluation.Evidence;
+using AgentHarness.Protocol;
 using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 
 namespace AgentHarness.Evaluation.ScenarioCatalog;
 
@@ -56,9 +57,9 @@ public static class Scenarios
 
     static bool Has(State state, string tool)
     {
-        bool returnValue = state.History.Any(m => m.Text.StartsWith(tool + " ok:"));
+        bool observed = ObservedAction.Read(state).Any(item => item.Success && item.Call.Name == tool);
 
-        return returnValue;
+        return observed;
     }
 
     static bool Same(string path, string expected)

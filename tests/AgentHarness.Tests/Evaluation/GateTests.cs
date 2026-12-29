@@ -12,7 +12,7 @@ public class GateTests
     {
         var trials = Scenarios.All().SelectMany(task => Enumerable.Range(1, repeat)
             .Select(i => new Trial(task.Id, task.Group, i, task.Id + "-" + i, true, true,
-                200, 11, new(Turns: 1, ModelCalls: 1), 0, 0, null, 1100, "Completed", new(true, true, true, true, true)))).ToArray();
+                200, 11, new(Turns: 1, ModelCalls: 1, Actions: 1), 0, 0, null, 1100, "Completed", new(true, true, true, true, true)))).ToArray();
 
         Report sampleResult = new("candidate", "core", "model", "rev", "5", DateTimeOffset.UtcNow, new(), trials,
             new(false, "live", "fingerprint", new("model")), Guid.NewGuid().ToString("N"));
@@ -60,6 +60,49 @@ public class GateTests
         Assert.False(ReleaseGate.Assess(run with
         {
             TaskVersion = "outdated"
+        }).Passed);
+    }
+
+    [Fact]
+    public void SuccessfulToolChecksRequireRecordedActions()
+    {
+        var report = Sample();
+
+        var index = Array.FindIndex(report.Rows, row => row.Id == "find-port");
+
+        report.Rows[index] = report.Rows[index] with
+        {
+            Metrics = new(Turns: 1, ModelCalls: 1, Actions: 0)
+        };
+
+        Assert.False(ReleaseGate.Assess(report).Passed);
+    }
+
+    [Fact]
+    public void MissingFormatCheckCannotPassAnExactAnswerTask()
+    {
+        var report = Sample();
+
+        var index = Array.FindIndex(report.Rows, row => row.Id == "find-port");
+
+        report.Rows[index] = report.Rows[index] with
+        {
+            Checks = new(true, null, true, true, true)
+        };
+
+        Assert.False(ReleaseGate.Assess(report).Passed);
+    }
+
+    [Fact]
+    public void ReusingOneTrialSessionCannotProveIndependentRepeats()
+    {
+        var report = Sample();
+
+        var rows = report.Rows.Select(r => r with { Session = r.Id }).ToArray();
+
+        Assert.False(ReleaseGate.Assess(report with
+        {
+            Rows = rows
         }).Passed);
     }
 
@@ -163,7 +206,7 @@ public class GateTests
     {
         var report = Sample();
 
-        var rows = report.Rows.Select(r => r with { OverheadMs = 101, Metrics = new(Turns: 2, ModelCalls: 2) }).ToArray();
+        var rows = report.Rows.Select(r => r with { OverheadMs = 101, Metrics = new(Turns: 2, ModelCalls: 2, Actions: 1) }).ToArray();
 
         Assert.True(ReleaseGate.Assess(report with
         {

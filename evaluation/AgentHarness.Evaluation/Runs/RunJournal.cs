@@ -1,7 +1,7 @@
+using AgentHarness.Composition;
+using AgentHarness.Protocol;
 using System.Security.Cryptography;
 using System.Text.Json;
-using AgentHarness.Adapters.Security;
-using AgentHarness.Core.Application;
 using AgentHarness.Evaluation.ScenarioCatalog;
 
 namespace AgentHarness.Evaluation.Runs;
@@ -23,7 +23,7 @@ internal sealed class RunJournal : IDisposable
     {
         Root = root;
 
-        _writer = File.Open(Paths.Inside(root, "writer.lock"), resume ? FileMode.Open : FileMode.CreateNew,
+        _writer = File.Open(WorkspacePaths.Inside(root, "writer.lock"), resume ? FileMode.Open : FileMode.CreateNew,
             FileAccess.ReadWrite, FileShare.None);
     }
 
@@ -38,12 +38,12 @@ internal sealed class RunJournal : IDisposable
 
     public async Task<Manifest> Read(CancellationToken token)
     {
-        if (File.Exists(Paths.Inside(Root, "report.json")))
+        if (File.Exists(WorkspacePaths.Inside(Root, "report.json")))
         {
             throw new InvalidOperationException("Run already finished.");
         }
 
-        var file = Paths.Inside(Root, "manifest.json");
+        var file = WorkspacePaths.Inside(Root, "manifest.json");
 
         if (!File.Exists(file) || new FileInfo(file).Length > 32_000_000)
         {
@@ -89,7 +89,7 @@ internal sealed class RunJournal : IDisposable
             throw new InvalidDataException("Completed trials do not match the schedule.");
         }
 
-        var tape = Paths.Inside(Root, session + "/turns.json");
+        var tape = WorkspacePaths.Inside(Root, session + "/turns.json");
 
         if (!File.Exists(tape) || new FileInfo(tape).Length > 32_000_000)
         {
@@ -108,11 +108,11 @@ internal sealed class RunJournal : IDisposable
 
     public void Prepare(string session)
     {
-        var path = Paths.Inside(Root, session);
+        var path = WorkspacePaths.Inside(Root, session);
 
         if (Directory.Exists(path))
         {
-            Directory.Move(path, Paths.Inside(Root, $"interrupted-{Guid.NewGuid():N}"));
+            Directory.Move(path, WorkspacePaths.Inside(Root, $"interrupted-{Guid.NewGuid():N}"));
         }
     }
 
@@ -133,13 +133,13 @@ internal sealed class RunJournal : IDisposable
 
     public static async Task Publish(string folder, string name, string content, CancellationToken token)
     {
-        var temp = Paths.Inside(folder, Guid.NewGuid().ToString("N") + ".tmp");
+        var temp = WorkspacePaths.Inside(folder, Guid.NewGuid().ToString("N") + ".tmp");
 
         await using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(content), token);
         }
 
-        File.Move(temp, Paths.Inside(folder, name), true);
+        File.Move(temp, WorkspacePaths.Inside(folder, name), true);
     }
 }

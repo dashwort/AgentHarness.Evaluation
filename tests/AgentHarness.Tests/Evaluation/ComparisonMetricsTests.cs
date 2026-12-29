@@ -43,6 +43,35 @@ public class ComparisonMetricsTests
         }));
     }
 
+    [Fact]
+    public void CannotComparePlaybackTimingAgainstALiveRun()
+    {
+        var original = Report([Row("a", true, 100)]) with
+        {
+            Configuration = new(false, "provider", "identity", new("recorded"))
+        };
+
+        var replay = original with
+        {
+            ReplayedFrom = "recording"
+        };
+
+        Assert.Throws<InvalidOperationException>(() => ComparisonMetrics.Groups(original, replay));
+    }
+
+    [Fact]
+    public void CsvKeepsMultilineFailuresInOneCell()
+    {
+        var row = Row("a", false, 100) with
+        {
+            Error = "missing, \"argument\"\nsecond line"
+        };
+
+        var csv = ReportRenderer.Csv(Report([row]));
+
+        Assert.Contains("\"missing, \"\"argument\"\"\nsecond line\"", csv);
+    }
+
     private static Trial Recovery(bool passed)
     {
         var trial = Row("fallback", passed, 60) with
@@ -64,7 +93,8 @@ public class ComparisonMetricsTests
 
     private static Report Report(Trial[] rows)
     {
-        var report = new Report("test", "transfer-dev", "recorded", "test", "1", DateTimeOffset.UtcNow, new(), rows);
+        var report = new Report("test", "transfer-dev", "recorded", "test", "1", DateTimeOffset.UtcNow, new(), rows,
+            new(true, "scripted", "test", new("recorded")));
 
         return report;
     }

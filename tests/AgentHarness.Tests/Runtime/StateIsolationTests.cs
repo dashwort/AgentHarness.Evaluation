@@ -1,9 +1,5 @@
-using AgentHarness.Adapters.CodeExecution;
 using AgentHarness.Adapters.Security;
-using AgentHarness.Adapters.SkillCatalog;
-using AgentHarness.Adapters.Tools;
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Domain;
 using Xunit;
 
 namespace AgentHarness.Tests.Runtime;

@@ -1,6 +1,6 @@
+using AgentHarness.Protocol;
 using System.Text.Json.Nodes;
 using AgentHarness.Adapters.SkillCatalog;
-using AgentHarness.Core.Application;
 using AgentHarness.Evaluation.Reporting;
 using AgentHarness.Evaluation.Runs;
 using Xunit;
@@ -55,9 +55,62 @@ public class InterruptedReplayTests : IDisposable
 
         Assert.Equal(text, File.ReadAllText(Tape(replay)));
 
-        Assert.Contains("recorded", Benchmark.Html(replay), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("recorded", ReportRenderer.Html(replay), StringComparison.OrdinalIgnoreCase);
 
         Assert.Contains("recorded", Wire.Encode(replay.Summary()), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task GroupedReadsReplayAllActionsWithoutReasoning()
+    {
+        var first = await Suite.Run("navigation", 1, "first", new GroupedReplayScript(), "trace-owner", new(), default);
+
+        Assert.True(first.Rows.Single().Passed);
+
+        Assert.DoesNotContain("private detail", File.ReadAllText(Tape(first)));
+
+        var replay = await Suite.Replay("first", "second", default);
+
+        Assert.True(replay.Rows.Single().Passed);
+
+        Assert.Equal(2, replay.Rows.Single().Metrics.Actions);
+    }
+
+    [Fact]
+    public async Task ExplicitTextToolFallbackSurvivesReplay()
+    {
+        var first = await Suite.Run("navigation", 1, "first", new GroupedReplayScript(true), "find-port", new(), default);
+
+        Assert.True(first.Rows.Single().Passed);
+
+        var replay = await Suite.Replay("first", "second", default);
+
+        Assert.True(replay.Rows.Single().Passed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RejectsUnversionedTape(bool scalarResponse)
+    {
+        var first = await Suite.Run("navigation", 1, "first", new InterruptedReplayScript(), "find-port", new(), default);
+
+        var path = Tape(first);
+
+        var tape = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+
+        tape.Remove("format");
+
+        if (scalarResponse)
+        {
+            var turn = tape["turns"]![0]!;
+
+            turn["response"] = turn["response"]![0]!.DeepClone();
+        }
+
+        File.WriteAllText(path, tape.ToJsonString());
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => Suite.Replay("first", "second", default));
     }
 
     [Fact]

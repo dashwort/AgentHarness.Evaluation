@@ -1,4 +1,4 @@
-using AgentHarness.Core.Application;
+using AgentHarness.Protocol;
 
 namespace AgentHarness.EvalCli.Configuration;
 

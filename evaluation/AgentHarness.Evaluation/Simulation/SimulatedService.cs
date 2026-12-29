@@ -1,5 +1,5 @@
-using AgentHarness.Core.Application;
-using AgentHarness.Core.Domain;
+using AgentHarness.Protocol;
+using AgentHarness.Domain;
 
 namespace AgentHarness.Evaluation.Simulation;
 

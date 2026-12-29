@@ -5,7 +5,7 @@ namespace AgentHarness.Evaluation.Reporting;
 
 internal sealed record ReportSummary(
     string Name, string Suite, string Model, string Revision, string TaskVersion,
-    RunConfiguration? Configuration, string? RunId, string? ReplayedFrom, string timingSource,
+    RunConfiguration Configuration, string? RunId, string? ReplayedFrom, string timingSource,
     string costSource, Stability consistency, int outcomes, int exactFormat, int formatTasks,
     int requiredTools, int referenceTools, int count, int passed, double success, double firstPass,
     double? discovery, double? recovery, int maxInitialTokens, double p95OverheadMs, int breaches,

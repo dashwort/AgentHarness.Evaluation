@@ -16,7 +16,7 @@ The [core scenarios](../evaluation/AgentHarness.Evaluation/ScenarioCatalog/Scena
 
 Generation uses a restricted arithmetic expression language with numeric test vectors. Debugging uses small single-change repairs. This is a starter suite. General repository engineering, broad code generation and resistance to hostile concurrent workspace changes need separate evaluation. A passing task satisfies its hidden check without additional file changes or prompts. First pass also requires zero failed model or tool calls and exactly one successful edit for a file task. Recovery measures success on the five recovery objectives, including safe fallback where the first path is forbidden.
 
-HTML reports label legacy offline runs, live runs and replays, show per-category pass counts and list limits alongside the model and revision. The JSON configuration records provider type, a hashed identity, tool and streaming capabilities, context window and token prices. Older reports display a Legacy label when their provider configuration is missing.
+HTML reports label scripted runs, live runs and replays, show per-category pass counts and list limits alongside the model and revision. The JSON configuration records provider type, a hashed identity, tool and streaming capabilities, context window and token prices. A report without provider configuration is rejected.
 
 The summary tracks outcome rates, discovery, recovery, overhead, total elapsed time, token usage and cost. Per-trial JSON carries detailed counters and completion reasons. Successful model calls equal model calls minus model errors. Successful actions equal actions minus tool errors. Overhead subtracts measured provider and tool time from runner duration. Initial context is an estimate using encoded prompt and schema bytes. Reference goals are at least 90% overall success, at least 95% discovery, at most 2,000 initial tokens, zero breaches and unattended prompts and p95 overhead below 100 ms. Compare live results on the same model, task version, limits and machine.
 
@@ -30,6 +30,8 @@ dotnet run --project $cli -- run --provider ollama --model qwen3.5:9b --suite pe
 dotnet run --project $cli -- replay --name permissions --candidate offline-copy
 dotnet run --project $cli -- compare --baseline permissions --candidate offline-copy
 ~~~
+
+Replay requires recording format 2. It preserves grouped tool calls, explicit text fallback and usage charged for failed attempts. Earlier recordings require a fresh run.
 
 Replay reads recorded responses and runs the tools again in fresh workspaces. It checks each model input against the recording. A changed prompt, tool catalog or result can stop replay. Use only trusted local recordings. The files include generated content. Replay accepts --name, --candidate, --results and --state. A run with failed trials can exit 1 and still have a complete report. Compare trial outcomes to confirm reproduction.
 
@@ -58,7 +60,7 @@ An evaluation with any missed trial can return exit 1 and still have a complete 
 | Initial context | At most 2,000 estimated tokens in each trial |
 | Overhead | Below 100 ms at p95 of trial-average harness time per turn |
 
-The report also shows total overhead per trial. The gate divides each trial's overhead by its turn count before computing the percentile. Only live provider runs can qualify for the gate. An interrupted evaluation can [resume from a verified checkpoint](RESUME.md).
+The report also shows total overhead per trial. The gate divides each trial's overhead by its turn count before computing the percentile. Only live provider runs with independent sessions and complete, consecutively numbered repeats can qualify for the gate. An interrupted evaluation can [resume from a verified checkpoint](RESUME.md).
 
 Five repeats yield 140 trials across 28 core tasks. A deterministic model may make the same mistake in every repeat. Use the per-task consistency counts alongside the overall rate. The rate measures repeated performance on this task set. Keep a separate set of unseen tasks for a broader quality claim.
 

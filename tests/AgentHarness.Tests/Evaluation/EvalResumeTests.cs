@@ -11,6 +11,16 @@ public class EvalResumeTests : IDisposable
     Benchmark Suite => new(_root.FullName, new Skills([]));
     readonly CancellationTokenSource _stop = new();
 
+    [Theory]
+    [InlineData("--profile", "Project")]
+    [InlineData("--approvalMode", "ReadOnly")]
+    [InlineData("--maxTurns", "3")]
+    [InlineData("--filesystem", "workspace")]
+    public void RejectsRetiredSettings(string option, string value)
+    {
+        Assert.Throws<ArgumentException>(() => Options.Parse(["run", option, value]));
+    }
+
     async Task<DirectoryInfo> Interrupt()
     {
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Suite.Run("navigation", 5, "batch",
@@ -84,6 +94,26 @@ public class EvalResumeTests : IDisposable
         Assert.Equal(5, (await Suite.Replay("batch", "copy", default)).Rows.Length);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => Suite.Resume("batch", run.Name, model, default));
+    }
+
+    [Fact]
+    public async Task UnversionedRunCannotMixNewAndOldTapes()
+    {
+        var run = await Interrupt();
+
+        var path = Path.Combine(run.FullName, "manifest.json");
+
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+
+        manifest["plan"]!.AsObject().Remove("tapeFormat");
+
+        File.WriteAllText(path, manifest.ToJsonString());
+
+        var provider = new EvalResumeOffline("same");
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => Suite.Resume("batch", run.Name, provider, default));
+
+        Assert.Equal(0, provider.Calls);
     }
 
     [Fact]
