@@ -1,20 +1,17 @@
 # AgentHarness Evaluation
 
-Run repeatable agent trials and compare saved results with the standalone CLI.
+Run repeatable agent trials and compare saved results using the standalone evaluation CLI.
 
+## Get started
 
-## Build and release
+Use the .NET SDK specified in `global.json`. Configure the GitHub Packages source in `NuGet.Config` with access to the package feed, then run:
 
-Use the .NET SDK in global.json and a full checkout. Open a pull request against main.
-The required verify job builds and tests the solution. Nerdbank.GitVersioning
-calculates the release version from version.json and Git history on main.
+```powershell
+dotnet restore
+dotnet test -c Release --no-restore
+dotnet run --project src/AgentHarness.EvalCli -- --help
+```
 
-Configure [GitHub Packages](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-nuget-registry)
-for the github source in NuGet.Config. Use a classic token with read:packages in your user credential store.
-Run dotnet restore and dotnet test -c Release --no-restore.
+The `AgentHarness.EvalCli` package can also be installed as a .NET tool from its package source. Use `agentharness-eval --help` to see its commands.
 
-    dotnet run --project src/AgentHarness.EvalCli -- --help
-
-Install the AgentHarness.EvalCli package as a .NET tool with dotnet tool install --global AgentHarness.EvalCli.
-Replace the old CLI prefix and eval keyword with agentharness-eval. Examples include agentharness-eval run and agentharness-eval replay.
-See [benchmark commands](benchmarks/README.md) and [resuming a run](benchmarks/RESUME.md).
+See the [benchmark guide](benchmarks/README.md) and [resuming a run](benchmarks/RESUME.md) for details.
