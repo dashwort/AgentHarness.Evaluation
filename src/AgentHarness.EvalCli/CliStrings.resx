@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Help" xml:space="preserve">
+    <value>agentharness-eval (.NET 10)
+  agentharness-eval run --suite core|coding|permissions --provider ollama --name current --repeat 5
+  agentharness-eval resume --name current --run-id ID --provider ollama [same model settings]
+  agentharness-eval replay --name current --candidate replayed
+  agentharness-eval compare --baseline previous --candidate current
+  agentharness-eval report --name current --format html|csv|json
+  agentharness-eval gate --name current    Check the live five-repeat core release targets
+Replay accepts only --name, --candidate, --results and --state. Use distinct source and destination names.
+Providers: Studio default (initially Ollama). ollama, openai, anthropic, gemini, openrouter, groq, mistral, deepseek, xai, compatible. Use --model or the saved model.
+Limits: --turns --actions --tokens --seconds --context --window --output --tool-chars
+  --compact-at PERCENT --compact-to PERCENT --model-profile FILE --cost --input-price --output-price
+Exit: 0 completed, 1 unsuccessful, 2 configuration/error, 3 ambiguous pending action, 130 cancelled.</value>
+  </data>
+  <data name="ExpectedWorkspace" xml:space="preserve">
+    <value>Expected workspace or deny.</value>
+  </data>
+  <data name="InvalidSetting" xml:space="preserve">
+    <value>Invalid setting for {0}.</value>
+  </data>
+  <data name="UnknownOption" xml:space="preserve">
+    <value>Unknown option or missing value: --{0}</value>
+  </data>
+  <data name="InvalidPermission" xml:space="preserve">
+    <value>Invalid permission value for {0}.</value>
+  </data>
+  <data name="MissingValue" xml:space="preserve">
+    <value>Missing value: {0}</value>
+  </data>
+  <data name="EvalUsage" xml:space="preserve">
+    <value>Usage: agentharness-eval run | resume | replay | compare | report | gate. See --help.</value>
+  </data>
+  <data name="ReplayOptions" xml:space="preserve">
+    <value>Replay accepts only --name, --candidate, --results and --state.</value>
+  </data>
+  <data name="UnknownConfig" xml:space="preserve">
+    <value>Unknown config option: {0}</value>
+  </data>
+  <data name="RunIdRequiresResume" xml:space="preserve">
+    <value>--run-id requires agentharness-eval resume.</value>
+  </data>
+  <data name="ResumeOptions" xml:space="preserve">
+    <value>Use agentharness-eval resume with --name, --run-id, --provider and matching provider settings only.</value>
+  </data>
+  <data name="NonnegativeAmount" xml:space="preserve">
+    <value>--{0} requires a nonnegative amount.</value>
+  </data>
+  <data name="PositiveRepeats" xml:space="preserve">
+    <value>--repeats must be positive.</value>
+  </data>
+  <data name="InvalidModelProfile" xml:space="preserve">
+    <value>Invalid model profile.</value>
+  </data>
+  <data name="ChooseProvider" xml:space="preserve">
+    <value>Choose a configured provider and an available model.</value>
+  </data>
+  <data name="ExpectedProvider" xml:space="preserve">
+    <value>Choose a configured provider and an available model.</value>
+  </data>
+  <data name="UnknownEvalCommand" xml:space="preserve">
+    <value>Unknown evaluation command.</value>
+  </data>
+  <data name="EvalPermissions" xml:space="preserve">
+    <value>Evaluation uses fixed Project permissions. Legacy execution options and MCP are disabled.</value>
+  </data>
+  <data name="UnknownReportFormat" xml:space="preserve">
+    <value>Unknown report format.</value>
+  </data>
+  <data name="ExpectedRunCommand" xml:space="preserve">
+    <value>Expected run &lt;objective&gt; or resume &lt;id&gt;.</value>
+  </data>
+</root>

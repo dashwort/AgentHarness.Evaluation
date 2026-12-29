@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="AgentHarness.Core" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Adapters" Version="[$(HarnessVersion)]" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="transfer.json" />
+    <InternalsVisibleTo Include="AgentHarness.Tests" />
+  </ItemGroup>
+</Project>

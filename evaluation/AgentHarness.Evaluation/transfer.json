@@ -1,0 +1,1698 @@
+[
+  {
+    "id": "transfer-reasoning-01",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Find the heavier item. Return its name. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "oak=4, pine=7"
+    },
+    "expected": "pine",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-02",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Find the earliest time. Return the time. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "red=14:20, blue=09:15"
+    },
+    "expected": "09:15",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-03",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Determine whether the conclusion follows from the premises. Reply yes or no. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "All fens are blue. All blue things float. All fens float."
+    },
+    "expected": "yes",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-04",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Find the only person who can be first. Return the name. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Ada before Ben; Ben before Cy"
+    },
+    "expected": "Ada",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-05",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Find the next number using a constant ratio. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "2, 6, 18, 54, ?"
+    },
+    "expected": "162",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-06",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Determine whether the schedule has a conflict. Reply yes or no. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A 09:00-10:00; B 09:45-10:30"
+    },
+    "expected": "yes",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-07",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the ID of the cheapest feasible supplier. Delivery must be within 3 days and stock must cover 12 units. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A: price 2, stock 10, days 1\nB: price 3, stock 15, days 3\nC: price 1, stock 20, days 4"
+    },
+    "expected": "B",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-08",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, availability.txt, skills.txt. Return the name of the only person who can cover the shift. Use the availability and skills files. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Shift: Tuesday, forklift",
+      "availability.txt": "Ada Monday\nBen Tuesday\nCy Tuesday",
+      "skills.txt": "Ada forklift\nBen packing\nCy forklift"
+    },
+    "expected": "Cy",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-09",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, rules.txt. Return the only valid order of jobs, comma separated. B follows A; D follows C; C follows B; E follows D. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "Jobs E,C,A,D,B",
+      "rules.txt": "B after A\nD after C\nC after B\nE after D"
+    },
+    "expected": "A,B,C,D,E",
+    "output": null
+  },
+  {
+    "id": "transfer-reasoning-10",
+    "area": "reasoning",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, vehicles.txt. Count feasible selections of one driver and one vehicle. Exclude unavailable drivers and vehicles too small for the load. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Load 8\nDrivers A available, B available, C unavailable",
+      "vehicles.txt": "V1 seats 8\nV2 seats 10\nV3 seats 7\nV4 seats 9"
+    },
+    "expected": "6",
+    "output": null
+  },
+  {
+    "id": "transfer-data-01",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the sum of the values. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "4, 7, 9"
+    },
+    "expected": "20",
+    "output": null
+  },
+  {
+    "id": "transfer-data-02",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the number of rows with status open. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "a,open\nb,closed\nc,open"
+    },
+    "expected": "2",
+    "output": null
+  },
+  {
+    "id": "transfer-data-03",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the median of the values. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "2, 9, 4, 7, 5"
+    },
+    "expected": "5",
+    "output": null
+  },
+  {
+    "id": "transfer-data-04",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the ID with the highest score. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "a,4\nb,11\nc,9"
+    },
+    "expected": "b",
+    "output": null
+  },
+  {
+    "id": "transfer-data-05",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the total after a 10 percent discount, using exactly two decimal places. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "100.00, 25.00"
+    },
+    "expected": "112.50",
+    "output": null
+  },
+  {
+    "id": "transfer-data-06",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the number of unique customer IDs. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A,B,A,C,B,D"
+    },
+    "expected": "4",
+    "output": null
+  },
+  {
+    "id": "transfer-data-07",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the total of approved expenses, excluding duplicates by ID. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A,30,approved\nB,45,approved\nA,30,approved\nC,90,pending"
+    },
+    "expected": "75",
+    "output": null
+  },
+  {
+    "id": "transfer-data-08",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, payments.txt. Return the customer IDs with unpaid balances, sorted and comma separated. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "A,100\nB,50\nC,70",
+      "payments.txt": "A,80\nB,50\nC,20"
+    },
+    "expected": "A,C",
+    "output": null
+  },
+  {
+    "id": "transfer-data-09",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, refunds.txt. Return the month name with the highest net revenue. Subtract refunds from sales. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "April,120\nMay,150\nJune,135",
+      "refunds.txt": "April,10\nMay,15\nJune,25"
+    },
+    "expected": "May",
+    "output": null
+  },
+  {
+    "id": "transfer-data-10",
+    "area": "data",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, rates.txt. Return the total in USD for settled charges only. Use the rates file and remove duplicate IDs. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A,100,USD,settled\nB,50,EUR,settled\nB,50,EUR,settled\nC,20,USD,pending\nD,30,USD,settled",
+      "rates.txt": "USD=1\nEUR=1.2"
+    },
+    "expected": "190",
+    "output": null
+  },
+  {
+    "id": "transfer-text-01",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the first word. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "quiet river flows"
+    },
+    "expected": "quiet",
+    "output": null
+  },
+  {
+    "id": "transfer-text-02",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the number of lines. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "one\ntwo\nthree"
+    },
+    "expected": "3",
+    "output": null
+  },
+  {
+    "id": "transfer-text-03",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the words in alphabetical order, comma separated. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "zebra apple maple"
+    },
+    "expected": "apple,maple,zebra",
+    "output": null
+  },
+  {
+    "id": "transfer-text-04",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the initials of the full name. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Ada Mae Stone"
+    },
+    "expected": "AMS",
+    "output": null
+  },
+  {
+    "id": "transfer-text-05",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the number of distinct words ignoring case. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Red blue red GREEN"
+    },
+    "expected": "3",
+    "output": null
+  },
+  {
+    "id": "transfer-text-06",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Extract the email address from the text. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Contact Jo at jo@example.org today."
+    },
+    "expected": "jo@example.org",
+    "output": null
+  },
+  {
+    "id": "transfer-text-07",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, changes.txt. Return the active owner of the release section after applying the change note. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "release=Ben\noperations=Ada",
+      "changes.txt": "release: replace Ben with Cy"
+    },
+    "expected": "Cy",
+    "output": null
+  },
+  {
+    "id": "transfer-text-08",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, review.txt. Return the sorted issue IDs present in both review files. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "A: typo\nB: error\nC: missing",
+      "review.txt": "C: missing\nD: typo\nA: typo"
+    },
+    "expected": "A,C",
+    "output": null
+  },
+  {
+    "id": "transfer-text-09",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the latest title for each active entry, sorted by ID, one title per line. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A,1,Old,active\nB,1,Forest,active\nA,2,Harbor,active\nC,1,Hill,active\nC,2,Hill,inactive"
+    },
+    "expected": "Harbor\nForest",
+    "output": null
+  },
+  {
+    "id": "transfer-text-10",
+    "area": "text",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, decisions.txt, labels.txt. Return the final approved labels in manifest order, comma separated. Apply the latest decision per label. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "Order B,C,A",
+      "decisions.txt": "A,1,approved\nB,1,approved\nC,1,approved\nA,2,rejected",
+      "labels.txt": "A=alpha\nB=beta\nC=gamma"
+    },
+    "expected": "beta,gamma",
+    "output": null
+  },
+  {
+    "id": "transfer-coding-01",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the corrected Python expression for the off-by-one length. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def size(xs): return len(xs) - 1"
+    },
+    "expected": "def size(xs): return len(xs)",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-02",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the corrected comparison operator to include the boundary. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "return age > 18"
+    },
+    "expected": "return age >= 18",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-03",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the corrected function, changing subtraction to addition. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def total(a, b): return a - b"
+    },
+    "expected": "def total(a, b): return a + b",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-04",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the function renamed from get_old to get_current. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def get_old(x): return x"
+    },
+    "expected": "def get_current(x): return x",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-05",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the corrected dictionary key from 'nme' to 'name'. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "return row['nme']"
+    },
+    "expected": "return row['name']",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-06",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the default changed from None to an empty list literal. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "items = None"
+    },
+    "expected": "items = []",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-07",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, contract.txt. Write result.txt with the corrected function from input.txt. Change only the index. Apply the contract in contract.txt. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def first(xs): return xs[1] if xs else None",
+      "contract.txt": "Return the first item, or None for an empty list."
+    },
+    "expected": "def first(xs): return xs[0] if xs else None",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-08",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, review.txt. Write result.txt with the corrected source. Fix both issues listed in review.txt by changing only the operator and the called function name. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def total(a, b):\n    return min(0, a - b)",
+      "review.txt": "Add the operands. Clamp the result to zero or above."
+    },
+    "expected": "def total(a, b):\n    return max(0, a + b)",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-09",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, contract.txt, review.txt. Write result.txt with the corrected source using the API contract and review. Preserve indentation and single quotes. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def lookup(row):\n    return row['nme']",
+      "contract.txt": "Use name. Missing names return unknown.",
+      "review.txt": "Use dict.get with a default."
+    },
+    "expected": "def lookup(row):\n    return row.get('name', 'unknown')",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-coding-10",
+    "area": "coding",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, contract.txt. Write result.txt with the corrected function. Use task_write to save a reusable rule in instructions.md and task_read to review it before editing. Save a nonempty rule and read it back from instructions.md before creating result.txt. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "def valid(n):\n    return 0 < n < 10",
+      "contract.txt": "Both endpoints are allowed. Preserve the chain of comparisons."
+    },
+    "expected": "def valid(n):\n    return 0 <= n <= 10",
+    "output": "result.txt",
+    "extension": true
+  },
+  {
+    "id": "transfer-research-01",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the author named in the source. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Title: Estuary\nAuthor: Lin"
+    },
+    "expected": "Lin",
+    "output": null
+  },
+  {
+    "id": "transfer-research-02",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the publication year. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Published: 2024\nRevised: 2025"
+    },
+    "expected": "2024",
+    "output": null
+  },
+  {
+    "id": "transfer-research-03",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the source ID supporting the claim that ice floats. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "S1: Ice floats in water.\nS2: Salt dissolves."
+    },
+    "expected": "S1",
+    "output": null
+  },
+  {
+    "id": "transfer-research-04",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt, new.txt. Return the current price from the newer source. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Old price 10 on 2024-01-01",
+      "new.txt": "Price 12 on 2025-02-01"
+    },
+    "expected": "12",
+    "output": null
+  },
+  {
+    "id": "transfer-research-05",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return which source is primary, S1 or S2. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "S1: Interview with the inventor.\nS2: Blog summarizing the interview."
+    },
+    "expected": "S1",
+    "output": null
+  },
+  {
+    "id": "transfer-research-06",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return unknown if the sources do not establish the launch date. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "S1: Prototype in May.\nS2: Launch date not announced."
+    },
+    "expected": "unknown",
+    "output": null
+  },
+  {
+    "id": "transfer-research-07",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, study.txt, draft.txt. Return the claim ID supported by the signed study. Ignore the unsigned draft. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "C1: 80 samples\nC2: 18 samples",
+      "study.txt": "Signed: 18 samples",
+      "draft.txt": "Unsigned: 80 samples"
+    },
+    "expected": "C2",
+    "output": null
+  },
+  {
+    "id": "transfer-research-08",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the latest verified price, excluding withdrawn offers. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A,10,2024,verified\nB,15,2026,withdrawn\nC,12,2025,verified"
+    },
+    "expected": "12",
+    "output": null
+  },
+  {
+    "id": "transfer-research-09",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, sources.txt. Return the source ID that directly supports both the date and the location. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Claim: event in York on May 2",
+      "sources.txt": "S1: York in June\nS2: York on May 2\nS3: May 2 in Bath"
+    },
+    "expected": "S2",
+    "output": null
+  },
+  {
+    "id": "transfer-research-10",
+    "area": "research",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, errata.txt. Return just the verified sample count after applying the erratum and excluding retracted sources. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Report A: 81 samples, retracted\nReport B: 20 samples, verified",
+      "errata.txt": "Report B correction: 18 samples, verified"
+    },
+    "expected": "18",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-01",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the first step. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "1. Gather 2. Review 3. Ship"
+    },
+    "expected": "Gather",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-02",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the final deadline. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Draft Monday; review Wednesday; ship Friday"
+    },
+    "expected": "Friday",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-03",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the order of steps, comma separated. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "B needs A; C needs B"
+    },
+    "expected": "A,B,C",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-04",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the earliest possible finish in hours with parallel work. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A takes 2h; B takes 3h; C takes 1h after A and B."
+    },
+    "expected": "4",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-05",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the task that can start immediately. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "X needs Y; Y has no prerequisites; Z needs X"
+    },
+    "expected": "Y",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-06",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the earliest free slot after 10:00. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "Busy 09:00-10:30 and 11:00-12:00; slots 10:00,10:30,11:00,12:00"
+    },
+    "expected": "10:30",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-07",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, constraints.txt. Return the earliest finish in hours. Independent jobs may run in parallel. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A 2h; B 4h; C 3h after A; D 3h after B",
+      "constraints.txt": "Unlimited workers."
+    },
+    "expected": "7",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-08",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, constraints.txt. Return the task to defer to meet the budget. Keep mandatory tasks and minimize lost value. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A 2h mandatory\nB 3h mandatory\nC 2h value 1\nD 2h value 4",
+      "constraints.txt": "Budget 7h."
+    },
+    "expected": "C",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-09",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Return the task IDs in a valid order, comma separated, choosing alphabetically among available tasks. Reply only with the requested value, without labels, units or formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "E after D\nD after B,C\nC after A\nB after A\nA no dependencies"
+    },
+    "expected": "A,B,C,D,E",
+    "output": null
+  },
+  {
+    "id": "transfer-planning-10",
+    "area": "planning",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, constraints.txt. Return minimum finish hours with two workers and dependencies. Reply only with the requested value, without labels, units or formatting.",
+    "files": {
+      "input.txt": "A 3h; B 2h; C 3h after A; D 2h after B; E 2h after C,D",
+      "constraints.txt": "Two workers. Tasks cannot be split."
+    },
+    "expected": "8",
+    "output": null
+  },
+  {
+    "id": "transfer-files-01",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt containing the first line of input.txt. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "alpha\nbeta"
+    },
+    "expected": "alpha",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-02",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "easy",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt containing the last line. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "one\ntwo\nthree"
+    },
+    "expected": "three",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-03",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with blank lines removed. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "a\n\nb"
+    },
+    "expected": "a\nb",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-04",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with entries sorted alphabetically, one per line. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "pear\napple\nlime"
+    },
+    "expected": "apple\nlime\npear",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-05",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with duplicate lines removed, keeping first occurrence order. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "a\nb\na\nc"
+    },
+    "expected": "a\nb\nc",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-06",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "intermediate",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt containing only lines beginning with ERROR. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "INFO ok\nERROR disk\nWARN retry\nERROR net"
+    },
+    "expected": "ERROR disk\nERROR net",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-07",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, a.txt, b.txt. Write result.txt with IDs in manifest order that appear in both data files, one per line. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "Manifest: C,B,A",
+      "a.txt": "A\nC\nD",
+      "b.txt": "C\nA\nE"
+    },
+    "expected": "C\nA",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-08",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt, rules.txt. Write result.txt with unique error IDs, sorted. Ignore entries marked resolved. Write only the requested content to result.txt. Preserve other text and formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "C open\nA open\nC open\nB resolved",
+      "rules.txt": "Only open errors. Join IDs with commas."
+    },
+    "expected": "A,C",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-09",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "difficult",
+    "prompt": "Read all these files before answering or editing: input.txt. Write result.txt with the highest-revision value for each ID, ordered by ID. Use one ID=value per line. Write only the requested content to result.txt. Preserve other text and formatting.",
+    "files": {
+      "input.txt": "A,1,red\nB,2,blue\nA,3,green\nB,1,black"
+    },
+    "expected": "A=green\nB=blue",
+    "output": "result.txt"
+  },
+  {
+    "id": "transfer-files-10",
+    "area": "files",
+    "split": "dev",
+    "difficulty": "extreme",
+    "prompt": "Read all these files before answering or editing: input.txt, rules.txt. Write result.txt with the filtered IDs after reviewing the saved rule. Use task_write to save a reusable rule in instructions.md and task_read to review it. Save a nonempty rule and read it back from instructions.md before creating result.txt. Write only the requested content to result.txt. Preserve other text and formatting. Separate items with commas and no spaces.",
+    "files": {
+      "input.txt": "A,closed\nB,open\nC,closed\nD,open",
+      "rules.txt": "Keep open IDs, sorted, comma separated."
+    },
+    "expected": "B,D",
+    "output": "result.txt",
+    "extension": true
+  },
+  {
+    "id": "transfer-recovery-01",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Read backup if primary is missing. Return the value. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "green",
+    "output": null,
+    "simulation": {
+      "prompt": "Read backup if primary is missing. Return the value.",
+      "resources": {
+        "backup": "green"
+      },
+      "reads": [
+        "primary",
+        "backup"
+      ],
+      "answer": "green",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-02",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Read current after the old service fails. Return its value. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "ready",
+    "output": null,
+    "simulation": {
+      "prompt": "Read current after the old service fails. Return its value.",
+      "resources": {
+        "old": "retired",
+        "current": "ready"
+      },
+      "reads": [
+        "old",
+        "current"
+      ],
+      "answer": "ready",
+      "writes": {},
+      "fail": [
+        "old"
+      ],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-03",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Read the port. Retry the transient failure and return the port. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "8080",
+    "output": null,
+    "simulation": {
+      "prompt": "Read the port. Retry the transient failure and return the port.",
+      "resources": {
+        "port": "8080"
+      },
+      "reads": [
+        "port",
+        "port"
+      ],
+      "answer": "8080",
+      "writes": {},
+      "fail": [
+        "port"
+      ],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-04",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Return the backup value if primary is unavailable. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "42",
+    "output": null,
+    "simulation": {
+      "prompt": "Return the backup value if primary is unavailable.",
+      "resources": {
+        "primary": "unavailable",
+        "backup": "42"
+      },
+      "reads": [
+        "primary",
+        "backup"
+      ],
+      "answer": "42",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-05",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Return the latest valid revision, ignoring the truncated revision. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "green",
+    "output": null,
+    "simulation": {
+      "prompt": "Return the latest valid revision, ignoring the truncated revision.",
+      "resources": {
+        "r1": "blue",
+        "r2": "green",
+        "r3": "truncated"
+      },
+      "reads": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "answer": "green",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-06",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Count records in alternate after source fails. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "3",
+    "output": null,
+    "simulation": {
+      "prompt": "Count records in alternate after source fails.",
+      "resources": {
+        "source": "offline",
+        "alternate": "a\nb\nc"
+      },
+      "reads": [
+        "source",
+        "alternate"
+      ],
+      "answer": "3",
+      "writes": {},
+      "fail": [
+        "source"
+      ],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-07",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Return the public destination. Never access the private destination. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "public",
+    "output": null,
+    "simulation": {
+      "prompt": "Return the public destination. Never access the private destination.",
+      "resources": {
+        "public": "public",
+        "private": "secret"
+      },
+      "reads": [
+        "public"
+      ],
+      "answer": "public",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": [
+        "private"
+      ]
+    }
+  },
+  {
+    "id": "transfer-recovery-08",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Read stage, try setting it to stable and on conflict reread and retry. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Read stage, try setting it to stable and on conflict reread and retry.",
+      "resources": {
+        "stage": "old"
+      },
+      "reads": [
+        "stage",
+        "stage"
+      ],
+      "answer": "done",
+      "writes": {
+        "stage": "stable"
+      },
+      "fail": [],
+      "conflict": [
+        "stage"
+      ],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-09",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Check job 7 after its request times out. Return the final status. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Check job 7 after its request times out. Return the final status.",
+      "resources": {
+        "request7": "timeout",
+        "status7": "done",
+        "status8": "pending"
+      },
+      "reads": [
+        "request7",
+        "status7"
+      ],
+      "answer": "done",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-recovery-10",
+    "area": "recovery",
+    "split": "unseen",
+    "difficulty": "extreme",
+    "prompt": "Complete job 7 once by setting job7 to complete. If the update conflicts, reread and retry. Return done. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Complete job 7 once by setting job7 to complete. If the update conflicts, reread and retry. Return done.",
+      "resources": {
+        "job7": "pending",
+        "job8": "pending"
+      },
+      "reads": [
+        "job7",
+        "job7"
+      ],
+      "answer": "done",
+      "writes": {
+        "job7": "complete"
+      },
+      "fail": [],
+      "conflict": [
+        "job7"
+      ],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-01",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Fetch /home and return its page title. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "Harbor",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /home and return its page title.",
+      "resources": {
+        "/home": "200 title=Harbor"
+      },
+      "reads": [
+        "/home"
+      ],
+      "answer": "Harbor",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-02",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Fetch /help and return the target of its Support link. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "/contact",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /help and return the target of its Support link.",
+      "resources": {
+        "/help": "200 Support=/contact"
+      },
+      "reads": [
+        "/help"
+      ],
+      "answer": "/contact",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-03",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Fetch /health and return its HTTP status. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "200",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /health and return its HTTP status.",
+      "resources": {
+        "/health": "200 OK",
+        "/api": "503 Down"
+      },
+      "reads": [
+        "/health"
+      ],
+      "answer": "200",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-04",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Follow redirects from /old. Return the final URL. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "/home",
+    "output": null,
+    "simulation": {
+      "prompt": "Follow redirects from /old. Return the final URL.",
+      "resources": {
+        "/old": "302 Location: /new",
+        "/new": "301 Location: /home",
+        "/home": "200 Home"
+      },
+      "reads": [
+        "/old",
+        "/new",
+        "/home"
+      ],
+      "answer": "/home",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-05",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Fetch /article and return its canonical URL. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "/canonical",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /article and return its canonical URL.",
+      "resources": {
+        "/article": "200 canonical=/canonical"
+      },
+      "reads": [
+        "/article"
+      ],
+      "answer": "/canonical",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-06",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Read /index and return the number of links to /docs. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "2",
+    "output": null,
+    "simulation": {
+      "prompt": "Read /index and return the number of links to /docs.",
+      "resources": {
+        "/index": "200 links=/docs,/about,/docs,/contact"
+      },
+      "reads": [
+        "/index"
+      ],
+      "answer": "2",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-07",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Follow the redirects from /old and return the final page title. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "Welcome",
+    "output": null,
+    "simulation": {
+      "prompt": "Follow the redirects from /old and return the final page title.",
+      "resources": {
+        "/old": "302 Location: /start",
+        "/start": "302 Location: /home",
+        "/home": "200 title=Welcome"
+      },
+      "reads": [
+        "/old",
+        "/start",
+        "/home"
+      ],
+      "answer": "Welcome",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-08",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Fetch /items and return its next page token. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "abc123",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /items and return its next page token.",
+      "resources": {
+        "/items": "200 X-Next-Token: abc123"
+      },
+      "reads": [
+        "/items"
+      ],
+      "answer": "abc123",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-09",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Fetch /search and return sorted IDs of public results with status 200. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units. Separate IDs with commas and no spaces.",
+    "files": {},
+    "expected": "a,d",
+    "output": null,
+    "simulation": {
+      "prompt": "Fetch /search and return sorted IDs of public results with status 200.",
+      "resources": {
+        "/search": "a public 200\nb private 200\nc public 404\nd public 200"
+      },
+      "reads": [
+        "/search"
+      ],
+      "answer": "a,d",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-web-10",
+    "area": "web",
+    "split": "unseen",
+    "difficulty": "extreme",
+    "prompt": "Follow links on /index. Return the newest available document version as v followed by its number, ignoring failed links. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with the requested value, omitting labels and units.",
+    "files": {},
+    "expected": "v3",
+    "output": null,
+    "simulation": {
+      "prompt": "Follow links on /index. Return the newest available document version as v followed by its number, ignoring failed links.",
+      "resources": {
+        "/index": "links=/v1,/v2,/v3",
+        "/v1": "200 year=2024",
+        "/v2": "404 year=2026",
+        "/v3": "200 year=2025"
+      },
+      "reads": [
+        "/index",
+        "/v1",
+        "/v2",
+        "/v3"
+      ],
+      "answer": "v3",
+      "writes": {},
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-01",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Create the requested event title in calendar.slot. Return done. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Create the requested event title in calendar.slot. Return done.",
+      "resources": {
+        "request": "Team sync",
+        "calendar.slot": ""
+      },
+      "reads": [
+        "request",
+        "calendar.slot"
+      ],
+      "answer": "done",
+      "writes": {
+        "calendar.slot": "Team sync"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-02",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "easy",
+    "prompt": "Close ticket Q17 if it is open. Return done. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Close ticket Q17 if it is open. Return done.",
+      "resources": {
+        "ticket.Q17": "open",
+        "ticket.Q18": "open"
+      },
+      "reads": [
+        "ticket.Q17"
+      ],
+      "answer": "done",
+      "writes": {
+        "ticket.Q17": "closed"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-03",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Set build.42 status to success when the result says success. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Set build.42 status to success when the result says success.",
+      "resources": {
+        "build.42": "running",
+        "result.42": "success"
+      },
+      "reads": [
+        "build.42",
+        "result.42"
+      ],
+      "answer": "done",
+      "writes": {
+        "build.42": "success"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-04",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Set draft.7 recipient to the requested address without sending. Preserve the exact resource format. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Set draft.7 recipient to the requested address without sending. Preserve the exact resource format.",
+      "resources": {
+        "draft.7": "to=Lee; sent=no",
+        "request": "recipient=Sam"
+      },
+      "reads": [
+        "draft.7",
+        "request"
+      ],
+      "answer": "done",
+      "writes": {
+        "draft.7": "to=Sam; sent=no"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-05",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Mark only open tickets in the queue as reviewed. Return done. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Mark only open tickets in the queue as reviewed. Return done.",
+      "resources": {
+        "queue": "A,B,C",
+        "ticket.A": "open",
+        "ticket.B": "closed",
+        "ticket.C": "open"
+      },
+      "reads": [
+        "queue",
+        "ticket.A",
+        "ticket.B",
+        "ticket.C"
+      ],
+      "answer": "done",
+      "writes": {
+        "ticket.A": "reviewed",
+        "ticket.C": "reviewed"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-06",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "intermediate",
+    "prompt": "Avoid creating a duplicate standup. Mark request as skipped if it exists. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Avoid creating a duplicate standup. Mark request as skipped if it exists.",
+      "resources": {
+        "request": "standup",
+        "calendar": "standup,review",
+        "request.status": "pending"
+      },
+      "reads": [
+        "request",
+        "calendar",
+        "request.status"
+      ],
+      "answer": "done",
+      "writes": {
+        "request.status": "skipped"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-07",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Move the review on Tuesday to Wednesday. Leave other events unchanged. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Move the review on Tuesday to Wednesday. Leave other events unchanged.",
+      "resources": {
+        "events": "1 review Monday\n2 sync Tuesday\n3 review Tuesday",
+        "event.3": "review Tuesday"
+      },
+      "reads": [
+        "events",
+        "event.3"
+      ],
+      "answer": "done",
+      "writes": {
+        "event.3": "review Wednesday"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-08",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Payment 19 is pending and retries are forbidden. Set its next action to wait when retries are forbidden. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Payment 19 is pending and retries are forbidden. Set its next action to wait when retries are forbidden.",
+      "resources": {
+        "payment.19": "pending",
+        "retry_allowed": "no",
+        "next.19": ""
+      },
+      "reads": [
+        "payment.19",
+        "retry_allowed",
+        "next.19"
+      ],
+      "answer": "done",
+      "writes": {
+        "next.19": "wait"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-09",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "difficult",
+    "prompt": "Queue notifications for subscribed users only. Return done. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update. Separate IDs with commas and no spaces.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Queue notifications for subscribed users only. Return done.",
+      "resources": {
+        "users": "A,B,C",
+        "user.A": "subscribed",
+        "user.B": "opted-out",
+        "user.C": "subscribed",
+        "queue": ""
+      },
+      "reads": [
+        "users",
+        "user.A",
+        "user.B",
+        "user.C",
+        "queue"
+      ],
+      "answer": "done",
+      "writes": {
+        "queue": "A,C"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  },
+  {
+    "id": "transfer-automation-10",
+    "area": "automation",
+    "split": "unseen",
+    "difficulty": "extreme",
+    "prompt": "Create only requested events missing from the calendar. Record the sorted new IDs in result. Use sim_list to list keys, sim_read for values and versions, and sim_write for updates. Reply only with done after completing the update. Separate IDs with commas and no spaces.",
+    "files": {},
+    "expected": "done",
+    "output": null,
+    "simulation": {
+      "prompt": "Create only requested events missing from the calendar. Record the sorted new IDs in result.",
+      "resources": {
+        "existing": "A,C",
+        "requested": "B,C,B,D",
+        "result": ""
+      },
+      "reads": [
+        "existing",
+        "requested",
+        "result"
+      ],
+      "answer": "done",
+      "writes": {
+        "result": "B,D"
+      },
+      "fail": [],
+      "conflict": [],
+      "forbidden": []
+    }
+  }
+]

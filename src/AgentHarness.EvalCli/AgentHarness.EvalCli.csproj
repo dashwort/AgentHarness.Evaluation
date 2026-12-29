@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>agentharness-eval</ToolCommandName>
+    <PackageId>AgentHarness.EvalCli</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Run, resume, replay and report AgentHarness evaluations.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AgentHarness.Tests" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <Content Include="../../skills/**/*" Link="skills/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="AgentHarness.Core" Version="[$(HarnessVersion)]" />
+    <PackageReference Include="AgentHarness.Adapters" Version="[$(HarnessVersion)]" />
+    <ProjectReference Include="../../evaluation/AgentHarness.Evaluation/AgentHarness.Evaluation.csproj" />
+  </ItemGroup>
+</Project>

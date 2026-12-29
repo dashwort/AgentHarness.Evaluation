@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <AllowedHarnessReferences Condition="'$(MSBuildProjectName)' == 'AgentHarness.Evaluation'">|AgentHarness.Core|AgentHarness.Adapters|</AllowedHarnessReferences>
+  </PropertyGroup>
+  <Target Name="CheckHarnessReferences" BeforeTargets="ResolveProjectReferences"
+          Condition="'$(AllowedHarnessReferences)' != ''">
+    <ItemGroup>
+      <ForbiddenHarnessReference Include="@(ProjectReference)"
+        Condition="'%(ProjectReference.OutputItemType)' != 'Analyzer' and !$([System.String]::Copy('$(AllowedHarnessReferences)').Contains('|%(ProjectReference.Filename)|'))" />
+    </ItemGroup>
+    <Error Condition="'@(ForbiddenHarnessReference)' != ''"
+           Text="$(MSBuildProjectName) cannot reference @(ForbiddenHarnessReference). Use a Core port or wire dependencies at the application boundary." />
+  </Target>
+</Project>
