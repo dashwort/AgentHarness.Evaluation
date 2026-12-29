@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="evaluation/AgentHarness.Evaluation/AgentHarness.Evaluation.csproj" />
+  <Project Path="src/AgentHarness.EvalCli/AgentHarness.EvalCli.csproj" />
+  <Project Path="tests/AgentHarness.Enforcement.Tests/AgentHarness.Enforcement.Tests.csproj" />
+  <Project Path="tests/AgentHarness.Tests/AgentHarness.Tests.csproj" />
+</Solution>
