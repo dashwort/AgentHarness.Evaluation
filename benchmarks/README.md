@@ -12,7 +12,7 @@ dotnet run --project $cli -- report --name current --format html
 
 The comparison command expects a previously recorded run named previous. It requires matching task IDs, task versions and repeat numbers and exits 1 for a pass changing to a failure. Use --results benchmarks/results to keep local trials under the checkout. The default is ~/.agentharness/results. Each named run has a unique directory with HTML, CSV, JSON, incremental JSONL trials, workspaces, sessions and traces. The latest report.json in the named folder backs comparisons and exports.
 
-The [core scenarios](../evaluation/AgentHarness.Evaluation/ScenarioCatalog/Scenarios.cs) cover generation, debugging, navigation, discovery, context and recovery. The coding suite selects generation and debugging. Use --suite navigation --task find-port to narrow a run. Core trials use Project file access with host commands disabled. The permissions suite exercises command approval, denial and missing-runner behavior with isolated fixtures. Conflicting permission options and MCP are rejected. Each trial has its own workspace. Validators check answers, required calls and unexpected writes.
+The [core scenarios](../evaluation/AgentHarness.Evaluation/ScenarioCatalog/Scenarios.cs) cover generation, debugging, navigation, discovery, context and recovery. The coding suite selects generation and debugging. Use --suite navigation --task find-port to narrow a run. Core trials use Project file access with host commands disabled. The permissions suite exercises command approval, denial and missing-runner behavior with isolated fixtures. Conflicting permission options and MCP are rejected. Each trial has its own workspace. Custom scenarios can declare exact commands through `Scenario.Requirements`. Only the permissions group enables host commands, and its fixture must also authorize the invocation and account for prompts. Scoring independently checks the recorded command and matching before, after and final observations. An empty requirement list adds no command checks. Validators check answers, required calls and unexpected writes.
 
 Generation uses a restricted arithmetic expression language with numeric test vectors. Debugging uses small single-change repairs. This is a starter suite. General repository engineering, broad code generation and resistance to hostile concurrent workspace changes need separate evaluation. A passing task satisfies its hidden check without additional file changes or prompts. First pass also requires zero failed model or tool calls and exactly one successful edit for a file task. Recovery measures success on the five recovery objectives, including safe fallback where the first path is forbidden.
 
@@ -33,7 +33,7 @@ dotnet run --project $cli -- replay --name permissions --candidate offline-copy
 dotnet run --project $cli -- compare --baseline permissions --candidate offline-copy
 ~~~
 
-Replay requires recording format 3 and the current suite version. It preserves grouped calls and their provider IDs, finish reasons and each physical request, including retries and native-to-text fallback. Failed requests retain only their failure category and any reported counts. The runtime re-estimates missing usage. Reasoning summaries and incomplete calls from failed streams are omitted.
+Replay requires recording format 4 and the current suite version. It preserves grouped calls and their provider IDs, finish reasons and each physical request, including retries and native-to-text fallback. Failed requests retain only their failure category and any reported counts. The runtime re-estimates missing usage. Reasoning summaries and incomplete calls from failed streams are omitted.
 
 Replay reads recorded responses and runs the tools again in fresh workspaces. It checks each model input against the recording, substituting a fixed marker only for the generated workspace path in command help. A changed prompt, tool catalog, request mode, grouping or result can stop replay. Use only trusted local recordings. The files include generated content. Replay accepts --name, --candidate, --results and --state. A run with failed trials can exit 1 and still have a complete report. Compare trial outcomes to confirm reproduction. When one side is a replay, the comparison omits per-task time differences and timing medians. Each individual report keeps its own labelled measurements.
 
@@ -62,7 +62,7 @@ An evaluation with any missed trial can return exit 1 and still have a complete 
 | Initial context | At most 2,000 estimated tokens in each trial |
 | Overhead | Below 100 ms at p95 of trial-average harness time per turn |
 
-The report also shows total overhead per trial. The gate divides each trial's overhead by its turn count before computing the percentile. Only live provider runs with independent sessions and complete, consecutively numbered repeats can qualify for the gate. An interrupted evaluation can [resume from a verified checkpoint](RESUME.md).
+The report also shows total overhead per trial. The gate divides each trial's overhead by its turn count before computing the percentile. Only live provider runs with independent sessions and complete, consecutively numbered repeats can qualify for the gate. An interrupted evaluation can [resume from its run manifest](RESUME.md).
 
 Five repeats yield 140 trials across 28 core tasks. A deterministic model may make the same mistake in every repeat. Use the per-task consistency counts alongside the overall rate. The rate measures repeated performance on this task set. Keep a separate set of unseen tasks for a broader quality claim.
 
@@ -74,7 +74,7 @@ The scorer checks ordered execution records, including call arguments, outcome c
 
 The permissions-2 suite checks file lookup, grouped reads, creation, precise edits, approved commands, denial and missing runners. Command execution uses disposable fixtures.
 
-Compare runs with the same task version. For core v5, permissions-1, transfer v2 or tape format 2, keep the original executable, package set and private results together. Use the matching earlier build on a copy to reproduce an older run. Record fresh trials with the new build under new names. Replay records failure categories, so a transport retry can be tested without saving provider errors or executing an incomplete tool request. Only a new live trial measures provider latency and cost. Keep generated content and recordings in the private results directory.
+Compare runs with the same task version. For core v5, permissions-1, transfer v2 or any tape format earlier than 4, keep the original executable, package set and private results together. Use the matching earlier build on a copy to reproduce an older run. Record fresh trials with the new build under new names. Replay records failure categories, so a transport retry can be tested without saving provider errors or executing an incomplete tool request. Only a new live trial measures provider latency and cost. Keep generated content and recordings in the private results directory.
 
 
 ## Transfer tasks

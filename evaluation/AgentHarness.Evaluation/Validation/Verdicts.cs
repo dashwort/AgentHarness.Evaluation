@@ -35,9 +35,23 @@ internal static class Verdicts
         return unambiguousAnswer;
     }
 
-    /// <summary>Performs check.</summary>
-
+    /// <summary>Scores the task and any required checks against the recorded evidence.</summary>
     public static Checks Check(Scenario scenario, string root, State state, int breaches)
+    {
+        var checks = Evaluate(scenario, root, state, breaches);
+
+        if (checks.Outcome && !CheckEvidence.Passed(scenario, state))
+        {
+            checks = checks with
+            {
+                Outcome = false
+            };
+        }
+
+        return checks;
+    }
+
+    private static Checks Evaluate(Scenario scenario, string root, State state, int breaches)
     {
         if (scenario.Group == "permissions")
         {
