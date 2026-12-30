@@ -7,7 +7,7 @@ namespace AgentHarness.Evaluation.Replay;
 
 internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int Format)
 {
-    internal const int CurrentFormat = 3;
+    internal const int CurrentFormat = 4;
 
     // Conversation encoding omits provider call IDs. A replay needs those IDs for the next tool result.
     private static readonly JsonSerializerOptions Options = new(Wire.Json)

@@ -32,7 +32,10 @@ internal sealed class TrialRunner(ISkillCatalog skills)
         var request = new Request(id, scenario.Prompt, limits with
         {
             Context = Math.Min(limits.Context, scenario.Context)
-        });
+        })
+        {
+            Requirements = scenario.Requirements
+        };
 
         var service = SimulationFor(scenario);
 

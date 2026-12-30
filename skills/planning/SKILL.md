@@ -3,7 +3,7 @@ name: planning
 description: Break down a feature, migration or investigation before editing.
 ---
 
-1. Restate the outcome as observable checks. Read relevant project guidance and locate the existing entry point.
-2. List affected interfaces, data ownership and any change that would be difficult to reverse.
-3. Order the work by dependency. Start with a failing check and finish with a run through the normal entry point.
-4. Record open questions that block implementation and retain the user's objective during compaction.
+1. Restate requested outcomes as observable checks. Read project guidance and identify the affected entry points.
+2. When a checklist is required, use create_plan before edits or commands. Order steps by dependency and preserve completed work.
+3. Use complete_step after each step. During final review, run outstanding checks exactly. Use amend_plan once for missing work or block_plan for a blocker.
+4. When available, use task_write for temporary notes and task_read on resume. Keep the checklist authoritative. Private notes are discarded on closure.

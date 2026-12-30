@@ -15,6 +15,17 @@ public sealed class TapeTests
     private static readonly Turn Answer = new("2", [new("answer")]);
 
     [Fact]
+    public void RejectsOldInputHashesBeforeAttemptingReplay()
+    {
+        var tape = new Tape("sample", 1, "1", [Answer], 3);
+
+        var trial = new Trial("sample", "core", 1, "sample-1", true, false, 10, 5,
+            new(Turns: 1, ModelCalls: 1), 0, 0, null, 100, "Completed");
+
+        Assert.Throws<InvalidDataException>(() => tape.Validate(new(), trial));
+    }
+
+    [Fact]
     public void OneFallbackAndOneRetryFitInOneTurn()
     {
         var retry = new Turn("1", null, "http");
