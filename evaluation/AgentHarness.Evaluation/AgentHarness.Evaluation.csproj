@@ -8,5 +8,6 @@
   <ItemGroup>
     <EmbeddedResource Include="transfer.json" />
     <InternalsVisibleTo Include="AgentHarness.Tests" />
+    <InternalsVisibleTo Include="AgentHarness.EvalCli" />
   </ItemGroup>
 </Project>

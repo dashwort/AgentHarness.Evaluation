@@ -16,7 +16,7 @@ public static class TransferScenarios
 
         string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream));
 
-        string version = "transfer-2-" + hash;
+        string version = "transfer-3-" + hash;
 
         return version;
     }

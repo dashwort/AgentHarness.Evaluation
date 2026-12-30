@@ -8,38 +8,30 @@ using AgentHarness.Ports.Outbound;
 namespace AgentHarness.Evaluation.Replay;
 
 // Record only the model side of the conversation. Re-run the real tools against fresh fixtures.
-internal sealed class Recording(IModelProvider provider) : IModelProvider, IExecutionObserver
+internal sealed class Recording(IModelProvider provider, string workspace) : IModelProvider, IExecutionObserver
 {
-    private Metrics _previous = new();
-
     /// <summary>Gets capabilities.</summary>
     public Capabilities Capabilities => provider.Capabilities;
     /// <summary>Gets turns.</summary>
     public List<Turn> Turns { get; } = [];
 
-    /// <summary>Records charged usage without persisting incomplete model output.</summary>
+    /// <summary>Records provider-reported usage without persisting incomplete model output.</summary>
     public ValueTask ObserveAsync(Event item, CancellationToken token)
     {
-        if (item.Kind != "usage" || item.Metrics is not { } totals || Turns.Count == 0)
+        if (item.Kind != "usage" || Turns.Count == 0)
         {
             return ValueTask.CompletedTask;
         }
 
         var attempt = Turns[^1];
 
-        int input = totals.InputTokens - _previous.InputTokens;
+        bool reported = item.ReportedInput != null || item.ReportedOutput != null;
 
-        int output = totals.OutputTokens - _previous.OutputTokens;
-
-        _previous = totals;
-
-        bool charged = input > 0 || output > 0;
-
-        if (attempt.Failure != null && charged)
+        if (attempt.Failure != null && reported)
         {
             Turns[^1] = attempt with
             {
-                Usage = new(input, output)
+                Usage = new(item.ReportedInput, item.ReportedOutput)
             };
         }
 
@@ -48,11 +40,32 @@ internal sealed class Recording(IModelProvider provider) : IModelProvider, IExec
 
     /// <summary>Hashes the complete model input before each attempt.</summary>
 
-    public static string Hash(ModelInput input)
+    internal static string Hash(ModelInput input, string workspace)
     {
-        string returnValue = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Wire.Encode(input))));
+        var canonical = input with
+        {
+            Tools = [.. input.Tools.Select(tool => CanonicalTool(tool, workspace))]
+        };
 
-        return returnValue;
+        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Wire.Encode(canonical))));
+
+        return hash;
+    }
+
+    private static Tool CanonicalTool(Tool tool, string workspace)
+    {
+        if (tool.Name != BuiltinToolNames.RunCommand)
+        {
+            return tool;
+        }
+
+        // Replace only the generated location in command help. Preserve literal paths in prompts and results.
+        var canonical = tool with
+        {
+            Description = tool.Description.Replace($" in {workspace} with host rights.", " in {workspace} with host rights.", StringComparison.Ordinal)
+        };
+
+        return canonical;
     }
 
     /// <summary>Performs stream asynchronously.</summary>
@@ -61,7 +74,7 @@ internal sealed class Recording(IModelProvider provider) : IModelProvider, IExec
     {
         var response = new List<Delta>();
 
-        var hash = Hash(input);
+        var hash = Hash(input, workspace);
         // The consumer may abandon the stream on a response limit before MoveNext throws.
 
         var index = Turns.Count;

@@ -182,12 +182,19 @@ public static class ReportRenderer
 
         var config = report.Configuration;
 
-        if (config.Scripted)
+        if (config.Scripted || config.Origin == RunOrigin.Script)
         {
             return "Scripted · offline checks";
         }
 
-        return "Live model";
+        if (config.Origin == RunOrigin.Live)
+        {
+            return "Live model";
+        }
+
+        string label = $"{config.Origin} provider · ineligible for release";
+
+        return label;
     }
 
     static string Escape(string? text)

@@ -78,6 +78,24 @@ public class EvidenceTests
     }
 
     [Fact]
+    public async Task DiscoveryAcceptsEquivalentSearchPathsAndRejectsInvocations()
+    {
+        var listed = await TrialFor("discover-skills", new Delta(Call: new(BuiltinToolNames.ListDirectory)),
+            Search("search_skills"), new("search_skills"));
+
+        Assert.True(listed.Passed);
+
+        Assert.True((await TrialFor("discover-skills", Search("search_skills"), new("search_skills"))).Passed);
+
+        Assert.False((await TrialFor("discover-skills", new Delta("search_skills"))).Passed);
+
+        var invoked = await TrialFor("discover-skills", Search("search_skills"), new Delta(Call: new("search_skills", """{"query":"x"}""")),
+            new("search_skills"));
+
+        Assert.False(invoked.Passed);
+    }
+
+    [Fact]
     public async Task EmptySearchPlusGuessDoesNotProveLookup()
     {
         var result = await TrialFor("large-search", Call(BuiltinToolNames.SearchContent, new

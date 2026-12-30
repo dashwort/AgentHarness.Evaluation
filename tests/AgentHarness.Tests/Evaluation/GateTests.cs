@@ -14,10 +14,33 @@ public class GateTests
             .Select(i => new Trial(task.Id, task.Group, i, task.Id + "-" + i, true, true,
                 200, 11, new(Turns: 1, ModelCalls: 1, Actions: 1), 0, 0, null, 1100, "Completed", new(true, true, true, true, true)))).ToArray();
 
-        Report sampleResult = new("candidate", "core", "model", "rev", "5", DateTimeOffset.UtcNow, new(), trials,
-            new(false, "live", "fingerprint", new("model")), Guid.NewGuid().ToString("N"));
+        Report sampleResult = new("candidate", "core", "model", "rev", Benchmark.CoreVersion, DateTimeOffset.UtcNow, new(), trials,
+            new(false, "HttpModel", "fingerprint", new("model"))
+            {
+                Origin = RunOrigin.Live
+            }, Guid.NewGuid().ToString("N"));
 
         return sampleResult;
+    }
+
+    [Fact]
+    public void LegacyAndCustomProvidersCannotQualifyBySettingScriptedFalse()
+    {
+        var report = Sample();
+
+        var custom = RunConfiguration.Capture(new EvalResumeOffline("fake"));
+
+        Assert.False(ReleaseGate.Assess(report with
+        {
+            Configuration = custom
+        }).Passed);
+
+        var legacy = new RunConfiguration(false, "HttpModel", "fingerprint", new("model"));
+
+        Assert.False(ReleaseGate.Assess(report with
+        {
+            Configuration = legacy
+        }).Passed);
     }
 
     [Fact]

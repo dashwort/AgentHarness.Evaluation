@@ -4,7 +4,7 @@ using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Evaluation.Replay;
 
-internal sealed class Playback(Tape tape, Capabilities capabilities) : IModelProvider
+internal sealed class Playback(Tape tape, Capabilities capabilities, string workspace) : IModelProvider
 {
     int _position;
     /// <summary>Gets capabilities.</summary>
@@ -25,7 +25,7 @@ internal sealed class Playback(Tape tape, Capabilities capabilities) : IModelPro
 
         await Task.CompletedTask;
 
-        if (_position >= tape.Turns.Length || Recording.Hash(input) != tape.Turns[_position].InputHash)
+        if (_position >= tape.Turns.Length || Recording.Hash(input, workspace) != tape.Turns[_position].InputHash)
         {
             Diverged = true;
 

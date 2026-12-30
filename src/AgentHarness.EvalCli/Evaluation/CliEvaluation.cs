@@ -115,7 +115,7 @@ internal sealed class CliEvaluation(Dictionary<string, string> initialOptions, L
         {
             baseline = previous.Summary(),
             candidate = current.Summary(),
-            sameSettings = previous.Configuration == current.Configuration && previous.Limits == current.Limits,
+            sameSettings = ComparisonMetrics.SameSettings(previous, current),
             groups = ComparisonMetrics.Groups(previous, current),
             changes
         });

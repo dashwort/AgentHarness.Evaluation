@@ -87,14 +87,16 @@ public class TransferEvidenceTests
 
     private static State Record(State state, Call action, string text)
     {
-        var result = new Message("user", action.Name + " ok: " + text)
+        var record = new AgentHarness.Domain.Evidence(state.Evidence.Length + 1, action.Name,
+            ToolEffect.Inspect, action.Get("path"), ToolResultCode.Success, null, null, DateTimeOffset.UnixEpoch)
         {
-            Receipt = new(action.Name, ToolResultCode.Success)
+            Invocation = action,
+            ResultText = text
         };
 
         var updated = state with
         {
-            History = state.History.Add(new("assistant", Wire.Encode(action))).Add(result)
+            Evidence = state.Evidence.Add(record)
         };
 
         return updated;

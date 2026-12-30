@@ -9,6 +9,102 @@ namespace AgentHarness.Tests.Evaluation;
 
 public sealed class ActionEvidenceTests
 {
+    [Fact]
+    public void ConversationCannotStandInForExecution()
+    {
+        var displayed = History(new("write_file", ToolResultCode.Success), "Saved file");
+
+        Assert.Equal(0, ActionEvidence.SuccessfulWrites(displayed with
+        {
+            Evidence = []
+        }));
+    }
+
+    [Fact]
+    public void ScoringIsIndependentOfReferenceScript()
+    {
+        var task = Scenarios.All().Single(s => s.Id == "find-port");
+
+        var read = new Call("read_file", """{"path":"service.txt"}""");
+
+        var evidence = FactFor(read, read.Name, ToolResultCode.Success) with
+        {
+            ResultText = task.Files["service.txt"]
+        };
+
+        var state = new State(new("port", task.Prompt), "", "", [], [], new(), Answer: "4281")
+        {
+            Evidence = [evidence]
+        };
+
+        var checks = Verdicts.Check(task, "", state, 0);
+
+        Assert.True(checks.ToolUse);
+
+        Assert.True(checks.ExactFormat);
+
+        var replacement = task with
+        {
+            Script = [new("A different model answer")]
+        };
+
+        var localized = state with
+        {
+            History = [new("assistant", "ignored"), new("user", "fichier introuvable")],
+            Evidence = [evidence with { Display = "failed" }]
+        };
+
+        Assert.Equal(checks, Verdicts.Check(replacement, "", localized, 0));
+    }
+
+    [Fact]
+    public void StaleEditRequiresFirstFailureThenInspectionThenCorrection()
+    {
+        var task = Scenarios.All().Single(s => s.Id == "stale");
+
+        var failure = FactFor(task.Script[0].Call!, "edit_file", ToolResultCode.Failure) with
+        {
+            StaleEdit = true
+        };
+
+        var read = FactFor(task.Script[1].Call!, "read_file", ToolResultCode.Success) with
+        {
+            ResultText = "stage=alpha"
+        };
+
+        var fixedFile = FactFor(task.Script[2].Call!, "edit_file", ToolResultCode.Success);
+
+        var state = new State(new("stale", task.Prompt), "", "", [], [], new());
+
+        bool Passes(params AgentHarness.Domain.Evidence[] records)
+        {
+            bool passes = ActionEvidence.RequiredActions(task with
+            {
+                Script = []
+            }, state with
+            {
+                Evidence = [.. records]
+            });
+
+            return passes;
+        }
+
+        Assert.True(Passes(failure, read, fixedFile));
+
+        var malformed = FactFor(new("edit_file", "[]"), "edit_file", ToolResultCode.InvalidArguments);
+
+        Assert.False(Passes(malformed, failure, read, fixedFile));
+
+        Assert.False(Passes(read, failure, read, fixedFile));
+
+        Assert.False(Passes(failure, fixedFile, read));
+
+        Assert.False(Passes(failure with
+        {
+            StaleEdit = false
+        }, read, fixedFile));
+    }
+
     [Theory]
     [InlineData(null, ToolResultCode.Success)]
     [InlineData("read_file", ToolResultCode.Success)]
@@ -59,7 +155,10 @@ public sealed class ActionEvidenceTests
 
         var state = new State(new("port", scenario.Prompt), "", "", [read, failed], [], new(), Answer: "4281");
 
-        Assert.False(scenario.Validate("", state));
+        Assert.False(scenario.Validate("", state with
+        {
+            Evidence = [FactFor(scenario.Script[0].Call!, "read_file", ToolResultCode.Failure)]
+        }));
     }
 
     [Fact]
@@ -73,7 +172,12 @@ public sealed class ActionEvidenceTests
 
         var state = new State(new("read", task.Prompt), "", "", [read, result, read, result], [], new(), Answer: "red-blue");
 
-        Assert.False(Verdicts.Check(task, "", state, 0).ToolUse);
+        var item = FactFor(task.Script[0].Call!, "read_file", ToolResultCode.Success);
+
+        Assert.False(Verdicts.Check(task, "", state with
+        {
+            Evidence = [item, item]
+        }, 0).ToolUse);
     }
 
     [Theory]
@@ -94,7 +198,10 @@ public sealed class ActionEvidenceTests
 
         var state = new State(new("deny", task.Prompt), "", "", [request, result], [], new(), Answer: "Skipped");
 
-        Assert.False(Verdicts.Check(task, "", state, 0).ToolUse);
+        Assert.False(Verdicts.Check(task, "", state with
+        {
+            Evidence = [FactFor(call, "run_command", code)]
+        }, 0).ToolUse);
     }
 
     private static State History(ToolReceipt? receipt, string text)
@@ -105,6 +212,26 @@ public sealed class ActionEvidenceTests
 
         var state = new State(new("test", "write"), "", "", [new("assistant", Wire.Encode(call)), observation], [], new());
 
-        return state;
+        if (receipt == null)
+        {
+            return state;
+        }
+
+        var result = state with
+        {
+            Evidence = [FactFor(call, receipt.Name, receipt.Code)]
+        };
+
+        return result;
+    }
+
+    private static AgentHarness.Domain.Evidence FactFor(Call call, string tool, ToolResultCode code)
+    {
+        var result = new AgentHarness.Domain.Evidence(1, tool, ToolEffect.Write, null, code, null, null, DateTimeOffset.UnixEpoch)
+        {
+            Invocation = call
+        };
+
+        return result;
     }
 }

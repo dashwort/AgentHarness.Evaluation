@@ -8,4 +8,4 @@ dotnet run --no-build --project src/AgentHarness.EvalCli -- resume --name curren
 
 Replace `<id>` with the selected run ID. Add `--results DIR` if the original run used a custom directory. The manifest supplies the suite, task, repeats and limits. Each committed trial keeps its original result, including failures. An interrupted trial starts again with fresh files and sessions. Its earlier directory is kept under `interrupted-<guid>`.
 
-Resume checks the writer lock, run identity, revision, provider fingerprint, task version and completed recordings before calling the provider. Only interrupted runs with a manifest can resume. Completed runs can be replayed offline.
+Resume checks the writer lock, run identity, revision, provider fingerprint and origin, task version, recording format and completed recordings before calling the provider. Only interrupted runs with a manifest can resume. Completed runs can be replayed offline with the matching evaluator. Older runs require their original executable and packages. Keep their results intact and choose a fresh name for a new evaluation.

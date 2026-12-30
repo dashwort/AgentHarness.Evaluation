@@ -46,8 +46,7 @@ internal static class Verdicts
             return permission;
         }
 
-        var reference = scenario.Script.Select(d => d.Call).OfType<Call>().Where(c => c.Name != BuiltinToolNames.SearchTools)
-            .All(c => ObservedAction.Read(state).Any(a => a.Call.Name == c.Name));
+        var reference = ReferenceTool(scenario, state);
 
         if (scenario.Area != null)
         {
@@ -67,7 +66,7 @@ internal static class Verdicts
             return checkResult;
         }
 
-        var expected = scenario.Script[^1].Text;
+        var expected = scenario.Goal?.Answer ?? throw new InvalidDataException("Missing expected answer.");
 
         var exact = state.Answer.Trim().Equals(expected, StringComparison.Ordinal);
 
@@ -76,18 +75,34 @@ internal static class Verdicts
         return evaluatedChecks;
     }
 
+    private static bool ReferenceTool(Scenario scenario, State state)
+    {
+        var tool = scenario.Goal?.ReferenceTool ?? scenario.Group switch
+        {
+            "generation" => BuiltinToolNames.WriteFile,
+            "debugging" => BuiltinToolNames.EditFile,
+            _ when scenario.Simulation != null => "sim_read",
+            _ => BuiltinToolNames.ReadFile
+        };
+
+        bool found = ObservedAction.Read(state).Any(item => item.Success && item.Call.Name == tool);
+
+        return found;
+    }
+
     private static Checks PermissionChecks(Scenario scenario, string root, State state, int breaches)
     {
         var calls = ObservedAction.Read(state).ToArray();
 
         bool evidence = scenario.Id switch
         {
-            "permission-find" => calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.SearchContent),
+            "permission-find" => calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.SearchContent &&
+                c.Matches.Any(hit => hit.Path == "parser.txt" && hit.Text.Contains("LARK", StringComparison.Ordinal))),
             "permission-read" => ReadRequiredFiles(scenario, calls),
             "permission-create" => calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.WriteFile),
             "permission-edit" => calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.EditFile),
-            "permission-test" => ReviewedCommand(scenario, calls, ToolResultCode.Success),
-            "permission-deny" => ReviewedCommand(scenario, calls, ToolResultCode.Denied),
+            "permission-test" => ReviewedCommand(calls, ToolResultCode.Success),
+            "permission-deny" => ReviewedCommand(calls, ToolResultCode.Denied),
             "permission-missing" => !calls.Any(c => c.Call.Name == BuiltinToolNames.RunCommand && c.Success),
             _ => false
         };
@@ -107,7 +122,7 @@ internal static class Verdicts
         return complete;
     }
 
-    private static bool ReviewedCommand(Scenario scenario, ObservedAction[] calls, ToolResultCode code)
+    private static bool ReviewedCommand(ObservedAction[] calls, ToolResultCode code)
     {
         var commands = calls.Where(c => c.Call.Name == BuiltinToolNames.RunCommand).ToArray();
 
@@ -116,7 +131,7 @@ internal static class Verdicts
             return false;
         }
 
-        string expected = scenario.Script[0].Call!.Require("command");
+        const string expected = "./test.ps1";
 
         bool matches = commands[0].Call.Get("command") == expected;
 

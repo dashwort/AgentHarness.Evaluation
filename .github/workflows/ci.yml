@@ -9,7 +9,71 @@ permissions:
   packages: read
 
 jobs:
+  workspace:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: dashwort/AgentHarness
+          token: ${{ secrets.WORKSPACE_READ_TOKEN || github.token }}
+          ref: ${{ vars.RUNTIME_CANDIDATE_SHA || 'main' }}
+          path: AgentHarness
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: dashwort/AgentHarness.Desktop
+          token: ${{ secrets.WORKSPACE_READ_TOKEN || github.token }}
+          ref: ${{ vars.STUDIO_CANDIDATE_SHA || 'main' }}
+          path: AgentHarness.Desktop
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: AgentHarness.Evaluation
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: dashwort/DotNetStyle
+          token: ${{ secrets.WORKSPACE_READ_TOKEN || github.token }}
+          ref: ${{ vars.STYLE_CANDIDATE_SHA || 'main' }}
+          path: DotNetStyle
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.402'
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/pinned-dotnet
+      - name: Test the coordinated candidate without publishing
+        shell: pwsh
+        env:
+          RUNTIME_SHA: ${{ vars.RUNTIME_CANDIDATE_SHA }}
+          STUDIO_SHA: ${{ vars.STUDIO_CANDIDATE_SHA }}
+          EVALUATION_SHA: ${{ github.sha }}
+          STYLE_SHA: ${{ vars.STYLE_CANDIDATE_SHA }}
+        run: |
+          $pins = @{
+            'AgentHarness' = $env:RUNTIME_SHA
+            'AgentHarness.Desktop' = $env:STUDIO_SHA
+            'AgentHarness.Evaluation' = $env:EVALUATION_SHA
+            'DotNetStyle' = $env:STYLE_SHA
+          }
+          foreach ($name in @($pins.Keys)) {
+            if (!$pins[$name]) { $pins.Remove($name) }
+          }
+          ./AgentHarness/scripts/verify-workspace.ps1 -Locked -ReleaseChecks -ExpectedRevisions $pins -CandidateDirectory "$env:RUNNER_TEMP/candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coordinated-candidate
+          path: ${{ runner.temp }}/candidate/
+          retention-days: 3
+          if-no-files-found: error
+
   verify:
+    needs: workspace
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,9 +82,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          dotnet-version: '10.0.402'
           source-url: https://nuget.pkg.github.com/dashwort/index.json
         env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/pinned-dotnet
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Scan source
         shell: pwsh
@@ -30,6 +95,20 @@ jobs:
           if ((Get-FileHash $archive).Hash -ne "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e") { throw 'Checksum mismatch' }
           Expand-Archive $archive "$env:RUNNER_TEMP/scanner"
           & "$env:RUNNER_TEMP/scanner/gitleaks.exe" dir . --redact --no-banner
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: coordinated-candidate
+          path: ${{ runner.temp }}/candidate/
+      - name: Use the verified unpublished packages for pull requests
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: |
+          [xml]$config = Get-Content -LiteralPath NuGet.Config -Raw
+          $config.configuration.packageSources.add.Where({ $_.key -eq 'github' })[0].value = "$env:RUNNER_TEMP/candidate"
+          $config.Save("$env:RUNNER_TEMP/NuGet.Config")
+          "RestoreConfigFile=$env:RUNNER_TEMP/NuGet.Config" >> $env:GITHUB_ENV
+          "NUGET_PACKAGES=$env:RUNNER_TEMP/verified-packages" >> $env:GITHUB_ENV
       - run: dotnet restore
       - run: dotnet build -c Release --no-restore -m:1
       - run: dotnet test -c Release --no-build -m:1
@@ -50,7 +129,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, workspace]
     runs-on: windows-latest
     permissions:
       contents: read

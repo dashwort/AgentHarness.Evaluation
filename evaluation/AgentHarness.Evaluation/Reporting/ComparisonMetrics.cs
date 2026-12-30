@@ -5,15 +5,35 @@ namespace AgentHarness.Evaluation.Reporting;
 /// <summary>Summarizes matched trial results by area and difficulty.</summary>
 public static class ComparisonMetrics
 {
+    /// <summary>Checks whether the reports describe equivalent provider and budget settings.</summary>
+    public static bool SameSettings(Report baseline, Report candidate)
+    {
+        var settings = baseline.Configuration;
+
+        if (!ComparableTiming(baseline, candidate))
+        {
+            settings = settings with
+            {
+                Origin = candidate.Configuration.Origin
+            };
+        }
+
+        bool same = settings == candidate.Configuration && baseline.Limits == candidate.Limits && baseline.Model == candidate.Model;
+
+        return same;
+    }
+
+    internal static bool ComparableTiming(Report baseline, Report candidate)
+    {
+        bool comparable = (baseline.ReplayedFrom == null) == (candidate.ReplayedFrom == null);
+
+        return comparable;
+    }
+
     /// <summary>Returns overall and grouped measurements for matching reports.</summary>
     public static ComparisonGroup[] Groups(Report baseline, Report candidate)
     {
-        if ((baseline.ReplayedFrom == null) != (candidate.ReplayedFrom == null))
-        {
-            throw new InvalidOperationException("Compare timings from two live runs or two replays.");
-        }
-
-        if (baseline.Configuration != candidate.Configuration || baseline.Limits != candidate.Limits || baseline.Model != candidate.Model)
+        if (!SameSettings(baseline, candidate))
         {
             throw new InvalidOperationException("Match provider settings, model and limits before comparing performance.");
         }
@@ -43,7 +63,26 @@ public static class ComparisonMetrics
 
         ComparisonGroup[] result = [.. groups];
 
+        if (!ComparableTiming(baseline, candidate))
+        {
+            result = [.. groups.Select(WithoutTiming)];
+        }
+
         return result;
+    }
+
+    private static ComparisonGroup WithoutTiming(ComparisonGroup group)
+    {
+        var results = group with
+        {
+            BaselineMedianMs = null,
+            CandidateMedianMs = null,
+            SharedBaselineMedianMs = null,
+            SharedCandidateMedianMs = null,
+            SharedMedianDeltaMs = null
+        };
+
+        return results;
     }
 
     private static ComparisonGroup Summarize(string name, (Trial Before, Trial After)[] pairs)

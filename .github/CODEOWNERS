@@ -1,0 +1,9 @@
+# Configure required code owner reviews and required CI checks on main.
+/.github/ @dashwort
+/Directory.Build.* @dashwort
+/buildtools/ @dashwort
+/tests/AgentHarness.Enforcement.Tests/ @dashwort
+/scripts/ @dashwort
+/version.json @dashwort
+/global.json @dashwort
+/NuGet.Config @dashwort

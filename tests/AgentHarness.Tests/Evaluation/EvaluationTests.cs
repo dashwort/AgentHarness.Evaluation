@@ -4,6 +4,9 @@ using AgentHarness.Evaluation.ScenarioCatalog;
 using AgentHarness.Adapters.Models;
 using AgentHarness.Adapters.SkillCatalog;
 using AgentHarness.Evaluation.Runs;
+using AgentHarness.Evaluation.Validation;
+using AgentHarness.EvalCli.Evaluation;
+using AgentHarness.Composition;
 using Xunit;
 
 namespace AgentHarness.Tests.Evaluation;
@@ -77,6 +80,51 @@ public class EvaluationTests
             Assert.Throws<InvalidDataException>(() => suite.Load("saved"));
         }
         finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public void OnlyHostConnectionsAreLive()
+    {
+        using var http = new HttpClient();
+
+        var connection = new ProviderConnection("test", "ollama", "http://localhost:11434", "test", null);
+
+        var live = new LiveTransport(connection, http, new("test"), false);
+
+        Assert.Equal(RunOrigin.Live, RunConfiguration.Capture(live).Origin);
+
+        Assert.Equal(RunOrigin.Custom, RunConfiguration.Capture(RecordedResponses.From([])).Origin);
+    }
+
+    [Fact]
+    public async Task FiveSuccessfulOfflineRepeatsCannotQualify()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+
+        try
+        {
+            var suite = new Benchmark(directory.FullName, new Skills([]));
+
+            var script = Enumerable.Range(0, 5).SelectMany(_ => Scenarios.All().SelectMany(s => s.Script));
+
+            var result = await suite.Run("core", 5, "offline", RecordedResponses.From(script), null, new(), default);
+
+            Assert.Equal(140, result.Rows.Count(row => row.Passed));
+
+            Assert.Contains("Only live model measurements qualify.", ReleaseGate.Assess(suite.Load("offline")).Failures);
+
+            var cli = new CliEvaluation(new()
+            {
+                ["results"] = directory.FullName,
+                ["name"] = "offline"
+            }, ["gate"]);
+
+            Assert.Equal(1, await cli.Evaluate(directory.FullName, new Skills([]), null, new(), default));
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
     }
 
     [Fact]

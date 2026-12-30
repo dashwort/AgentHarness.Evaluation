@@ -7,13 +7,26 @@ namespace AgentHarness.Evaluation.Replay;
 
 internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int Format)
 {
-    internal const int CurrentFormat = 2;
+    internal const int CurrentFormat = 3;
+
+    // Conversation encoding omits provider call IDs. A replay needs those IDs for the next tool result.
+    private static readonly JsonSerializerOptions Options = new(Wire.Json)
+    {
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver()
+    };
+
+    internal string Encode()
+    {
+        var json = JsonSerializer.Serialize(this, Options);
+
+        return json;
+    }
 
     internal static Tape Read(string json)
     {
         try
         {
-            var tape = JsonSerializer.Deserialize<Tape>(json, Wire.Json)
+            var tape = JsonSerializer.Deserialize<Tape>(json, Options)
                 ?? throw new InvalidDataException("Missing recording.");
 
             return tape;
@@ -24,8 +37,7 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
         }
     }
 
-    // A turn may contain several failed attempts followed by one complete reply.
-    /// <summary>Performs validate.</summary>
+    /// <summary>Verifies attempt counts and turn boundaries against the original execution.</summary>
     public void Validate(Limits limits, Trial original)
     {
         if (Format != CurrentFormat)
@@ -37,7 +49,7 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
 
         var expected = original.Metrics.ModelCalls;
 
-        if (Turns == null || Turns.Length != expected || Turns.Length > limits.Turns * (limits.Retries + 1))
+        if (Turns == null || Turns.Length != expected || Turns.Length > limits.Turns * (limits.Retries + 2L))
         {
             throw new InvalidDataException("Invalid number of recorded attempts.");
         }
@@ -47,7 +59,14 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
             throw new InvalidDataException("Invalid number of recorded attempts.");
         }
 
+        ValidateAttempts(limits);
+    }
+
+    private void ValidateAttempts(Limits limits)
+    {
         int turns = 0, retries = 0;
+
+        bool fallback = false;
 
         for (int i = 0; i < Turns.Length; i++)
         {
@@ -60,19 +79,30 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
 
             ValidatePayload(attempt);
 
-            if (retries == 0 && ++turns > limits.Turns)
+            if (!fallback && retries == 0 && ++turns > limits.Turns)
             {
                 throw new InvalidDataException("Turn limit exceeded.");
             }
 
-            if (attempt.Failure == null)
+            if (attempt.Failure != null)
+            {
+                retries = ValidateFailure(attempt.Failure, retries, i, Turns.Length, limits.Retries);
+            }
+            else if (attempt.Response is [.., { Finish: ModelFinish.TextFallback }])
+            {
+                if (fallback)
+                {
+                    throw new InvalidDataException("Repeated text fallback in one turn.");
+                }
+
+                fallback = true;
+            }
+            else
             {
                 retries = 0;
 
-                continue;
+                fallback = false;
             }
-
-            retries = ValidateFailure(attempt.Failure, retries, i, Turns.Length, limits.Retries);
         }
     }
 
@@ -80,9 +110,14 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
     {
         if (attempt.Response != null)
         {
-            if (attempt.Usage != null || attempt.Response.Any(delta => delta == null))
+            if (attempt.Usage != null || attempt.Response.Any(InvalidDelta))
             {
                 throw new InvalidDataException("Invalid recorded response.");
+            }
+
+            if (attempt.Response.SkipLast(1).Any(delta => delta.Finish == ModelFinish.TextFallback))
+            {
+                throw new InvalidDataException("Unexpected data after a text fallback.");
             }
         }
 
@@ -90,6 +125,13 @@ internal record Tape(string Task, int Repeat, string Version, Turn[] Turns, int 
         {
             throw new InvalidDataException("Invalid token counts for interrupted model attempt.");
         }
+    }
+
+    private static bool InvalidDelta(Delta? delta)
+    {
+        bool invalid = delta is null or { InputTokens: < 0 } or { OutputTokens: < 0 };
+
+        return invalid;
     }
 
     private static int ValidateFailure(string failure, int retries, int index, int count, int limit)

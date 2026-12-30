@@ -4,7 +4,7 @@ using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.Tests.Runtime;
 
-internal sealed class GroupedReplayScript(bool textTools = false) : IModelProvider
+internal sealed class GroupedReplayScript(bool textTools = false, bool fallback = false) : IModelProvider
 {
     private int _attempt;
 
@@ -16,19 +16,34 @@ internal sealed class GroupedReplayScript(bool textTools = false) : IModelProvid
 
         token.ThrowIfCancellationRequested();
 
-        if (++_attempt == 1)
+        _attempt++;
+
+        if (fallback && _attempt == 1)
+        {
+            yield return new(InputTokens: 100, OutputTokens: 2)
+            {
+                Finish = ModelFinish.TextFallback
+            };
+
+            yield break;
+        }
+
+        if (_attempt == (fallback ? 2 : 1))
         {
             if (textTools)
             {
                 yield return new("""{"name":"read_file","arguments":{"path":"service.txt"}}""")
                 {
-                    TextTools = true
+                    TextTools = !fallback
                 };
 
                 yield break;
             }
 
-            yield return new(Call: new("read_file", """{"path":"active.txt"}"""), ReasoningSummary: "private detail");
+            yield return new(Call: new("read_file", """{"path":"active.txt"}""")
+            {
+                ProviderCallId = "test-first-call"
+            }, ReasoningSummary: "private detail");
 
             yield return new(Call: new("read_file", """{"path":"teams.txt"}"""));
 

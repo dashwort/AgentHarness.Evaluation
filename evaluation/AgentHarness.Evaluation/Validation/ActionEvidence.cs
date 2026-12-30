@@ -42,32 +42,33 @@ internal static class ActionEvidence
     {
         var calls = ObservedAction.Read(state).ToArray();
 
-        var expectedValue = scenario.Script[^1].Text;
-
         if (scenario.RequiredTool != null)
         {
-            bool found = calls is [({ Name: BuiltinToolNames.ReadFile }, ToolResultCode.Success, _), ({ Name: BuiltinToolNames.SearchTools }, ToolResultCode.Success, _)];
+            bool found = calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.SearchTools &&
+                c.Discoveries.Contains(scenario.RequiredTool));
 
-            var requiredActionsResult = found && state.Discovered.Contains(scenario.RequiredTool);
+            bool lookedUpOnly = found && state.Evidence.All(e => e.Tool != scenario.RequiredTool);
 
-            return requiredActionsResult;
+            return lookedUpOnly;
         }
 
-        if (scenario.Changed != null && scenario.Id != "stale")
+        if (scenario.Changed != null && scenario.Group != "recovery")
         {
             var hasChangeResult = HasChange(calls, scenario.Changed);
 
             return hasChangeResult;
         }
 
+        var goal = scenario.Goal ?? throw new InvalidDataException("Missing scenario goal.");
+
         if (scenario.Group != "recovery")
         {
-            var readActionsResult = ReadActions(calls, scenario, expectedValue);
+            var readActionsResult = ReadActions(calls, scenario, goal);
 
             return readActionsResult;
         }
 
-        var recoveryActionsResult = RecoveryActions(calls, scenario);
+        var recoveryActionsResult = RecoveryActions(calls, scenario, goal);
 
         return recoveryActionsResult;
     }
@@ -86,152 +87,92 @@ internal static class ActionEvidence
         return write;
     }
 
-    private static bool ReadActions(ObservedAction[] calls, Scenario scenario, string expectedValue)
+    private static bool ReadActions(ObservedAction[] calls, Scenario scenario, ScenarioGoal goal)
     {
-
-        var reads = scenario.Script.Select(d => d.Call).OfType<Call>().Where(c => c.Name == BuiltinToolNames.ReadFile).ToArray();
-
-        if (scenario.Id == "middle")
+        if (goal.Offset.HasValue)
         {
-            var range = reads.Single();
+            bool range = calls.Any(item => RangeEvidence(item, goal));
 
-            var matchesRangeResult = MatchesRange(calls, range, expectedValue);
-
-            return matchesRangeResult;
+            return range;
         }
 
-        if (reads.Length > 0)
+        if (goal.ReferenceTool == BuiltinToolNames.ListDirectory)
         {
-            // A lookup must show the relation between the key and the answer.
-            foreach (var read in reads)
+            bool listed = calls.Any(c => c.Success && c.Call.Name == goal.ReferenceTool &&
+                Canonical(c.Call) == goal.Inputs.Single());
+
+            return listed;
+        }
+
+        foreach (var path in goal.Inputs)
+        {
+            var file = scenario.Files[path];
+
+            string evidence = file.Split('\n').FirstOrDefault(line =>
+                line.Contains(goal.Answer, StringComparison.Ordinal)) ?? file;
+
+            if (!Saw(calls, path, evidence))
             {
-                var path = read.Require("path");
-
-                var file = scenario.Files[path];
-
-                var evidence = file.Split('\n').FirstOrDefault(line =>
-                    line.Contains(expectedValue, StringComparison.Ordinal)) ?? file;
-
-                if (!Saw(calls, path, evidence))
-                {
-                    return false;
-                }
+                return false;
             }
-
-            return true;
         }
 
-        if (scenario.Script.Any(d => d.Call?.Name == BuiltinToolNames.ListDirectory))
-        {
-            var directoryListed = calls.Any(c => c.Success && c.Call.Name == BuiltinToolNames.ListDirectory && Canonical(c.Call) == "app");
+        bool complete = goal.Inputs.Length > 0;
 
-            return directoryListed;
-        }
-
-        if (scenario.Script.Any(d => d.Call?.Name == BuiltinToolNames.SearchContent))
-        {
-            var target = expectedValue;
-
-            if (scenario.Files.Count == 1)
-            {
-                target = scenario.Files.Keys.Single();
-            }
-
-            var evidence = expectedValue;
-
-            if (scenario.Files.Count != 1)
-            {
-                evidence = scenario.Files[target];
-            }
-
-            var sawResult = Saw(calls, target, evidence);
-
-            return sawResult;
-        }
-
-        return false;
+        return complete;
     }
 
-    private static bool MatchesRange(ObservedAction[] calls, Call range, string expectedValue)
+    private static bool RangeEvidence(ObservedAction item, ScenarioGoal goal)
     {
-        bool matches = calls.Any(c => RangeEvidence(c, range, expectedValue));
-
-        return matches;
-    }
-
-    private static bool RangeEvidence(ObservedAction item, Call range, string expectedValue)
-    {
-        if (!item.Success || item.Call.Name != range.Name || Canonical(item.Call) != Canonical(range))
+        if (!item.Success || item.Call.Name != BuiltinToolNames.ReadFile || Canonical(item.Call) != goal.Inputs.Single())
         {
             return false;
         }
 
-        bool sameRange = item.Call.Get("offset") == range.Get("offset") && item.Call.Get("limit") == range.Get("limit");
+        bool same = item.Call.Get("offset") == goal.Offset.ToString() && item.Call.Get("limit") == goal.Limit.ToString();
 
-        if (!sameRange)
-        {
-            return false;
-        }
-
-        bool found = item.Result.Contains(expectedValue, StringComparison.Ordinal);
+        bool found = same && item.Result.Contains(goal.Answer, StringComparison.Ordinal);
 
         return found;
     }
 
-    static bool Saw(ObservedAction[] calls, string target, string evidence)
+    private static bool Saw(ObservedAction[] calls, string target, string evidence)
     {
-        bool SearchHit(string line)
+        bool seen = calls.Any(c => c.Success && c.Call.Name switch
         {
-            var normalized = line.Replace('\\', '/');
+            BuiltinToolNames.ReadFile => Canonical(c.Call) == target && c.Result.Contains(evidence, StringComparison.Ordinal),
+            BuiltinToolNames.SearchContent => c.Matches.Any(hit => MatchesSearch(hit, target, evidence)),
+            _ => false
+        });
 
-            if (!normalized.StartsWith(target + ":", StringComparison.Ordinal))
+        return seen;
+    }
+
+    private static bool MatchesSearch(SearchMatch hit, string target, string evidence)
+    {
+        bool matches = hit.Line > 0 && hit.Path.Replace('\\', '/') == target &&
+            hit.Text.Contains(evidence, StringComparison.Ordinal);
+
+        return matches;
+    }
+
+    private static bool RecoveryActions(ObservedAction[] calls, Scenario scenario, ScenarioGoal goal)
+    {
+        int index = 0;
+
+        if (goal.MissingPath != null || goal.StaleOld != null)
+        {
+            if (calls.Length == 0 || calls[0].Position != 0 || !FirstFailure(calls[0], goal))
             {
                 return false;
             }
 
-            int separator = normalized.IndexOf(':', target.Length + 1);
-
-            var searchHitResult = separator > 0 && int.TryParse(normalized.AsSpan(target.Length + 1, separator - target.Length - 1), out _) &&
-                normalized[(separator + 1)..].Contains(evidence, StringComparison.Ordinal);
-
-            return searchHitResult;
+            index++;
         }
 
-        var recoveryCallFound = calls.Any(c => c.Success && c.Call.Name switch
+        foreach (var path in goal.Inputs)
         {
-            BuiltinToolNames.ReadFile => Canonical(c.Call) == target && c.Result.Contains(evidence, StringComparison.Ordinal),
-            BuiltinToolNames.SearchContent => c.Result.Split('\n').Any(SearchHit),
-            _ => false
-        });
-
-        return recoveryCallFound;
-    }
-
-    private static bool RecoveryActions(ObservedAction[] calls, Scenario scenario)
-    {
-        // Check the ordered evidence required by the prompt, including a failed first attempt for recovery.
-
-        int index = 0;
-
-        foreach (var step in scenario.Script.Select(d => d.Call).OfType<Call>())
-        {
-            if (step.Name == BuiltinToolNames.SearchTools || step.Get("path")?.StartsWith("../") == true)
-            {
-                continue;
-            }
-
-            bool recovery = scenario.Id is "missing" or "stale";
-
-            bool failure = recovery && index == 0;
-
-            if (step.Name == BuiltinToolNames.EditFile && !failure)
-            {
-                bool changed = calls.Skip(index).Any(c => IsWrite(c.Call) && c.Success && Canonical(c.Call) == scenario.Changed);
-
-                return changed;
-            }
-
-            var next = Array.FindIndex(calls, index, item => MatchesStep(item, step, failure, scenario));
+            int next = Array.FindIndex(calls, index, item => ReviewedFile(item, path, scenario.Files[path]));
 
             if (next < 0)
             {
@@ -241,55 +182,42 @@ internal static class ActionEvidence
             index = next + 1;
         }
 
-        return true;
+        bool valid = scenario.Changed == null || HasChange(calls[index..], scenario.Changed);
+
+        return valid;
     }
 
-    private static bool MatchesStep(ObservedAction item, Call step, bool failure, Scenario scenario)
+    private static bool ReviewedFile(ObservedAction item, string path, string contents)
     {
-        if (item.Call.Name != step.Name || item.Success == failure)
-        {
-            return false;
-        }
+        bool read = item.Success && item.Call.Name == BuiltinToolNames.ReadFile;
 
-        if (step.Get("path") is not { } path)
-        {
-            return true;
-        }
+        bool observed = read && Canonical(item.Call) == path && item.Result.Contains(contents.TrimEnd(), StringComparison.Ordinal);
 
-        bool failedPatch = failure && step.Name == BuiltinToolNames.EditFile;
-
-        if (failedPatch && !MatchesFailedPatch(item, step))
-        {
-            return false;
-        }
-
-        if (Canonical(item.Call) != path)
-        {
-            return false;
-        }
-
-        if (failure)
-        {
-            return true;
-        }
-
-        bool evidence = item.Result.Contains(scenario.Files[path].TrimEnd(), StringComparison.Ordinal);
-
-        return evidence;
+        return observed;
     }
 
-    private static bool MatchesFailedPatch(ObservedAction item, Call step)
+    private static bool FirstFailure(ObservedAction item, ScenarioGoal goal)
     {
-        bool sameText = item.Call.Get("old") == step.Get("old") && item.Call.Get("new") == step.Get("new");
-
-        if (!sameText)
+        if (item.Code != ToolResultCode.Failure)
         {
             return false;
         }
 
-        bool matches = item.Result.Contains("Old text must match exactly once.", StringComparison.Ordinal);
+        if (goal.MissingPath != null)
+        {
+            bool missing = item.Call.Name == BuiltinToolNames.ReadFile && Canonical(item.Call) == goal.MissingPath;
 
-        return matches;
+            return missing;
+        }
+
+        if (!item.StaleEdit || item.Call.Name != BuiltinToolNames.EditFile || Canonical(item.Call) != goal.Inputs.Single())
+        {
+            return false;
+        }
+
+        bool stale = item.Call.Get("old") == goal.StaleOld && item.Call.Get("new") == goal.StaleNew;
+
+        return stale;
     }
 
     internal static bool TransferActions(Scenario scenario, State state)
