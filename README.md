@@ -18,7 +18,7 @@ Offline tests exercise the scoring and replay paths. Production scoring reads ty
 
 ## Declared checks and replay
 
-Evaluation 0.5.0 uses runtime 0.5.0. Keep `checkpoint.json` and `history.jsonl` together for each v4 runtime session. The evaluation manifest and tape format 4 remain separate. [Resuming an evaluation](benchmarks/RESUME.md) restarts an interrupted trial with fresh sessions.
+Evaluation 0.6.0 uses runtime 0.6.0. Keep `checkpoint.json` and `history.jsonl` together for each v4 runtime session. The evaluation manifest and tape format 4 remain separate. [Resuming an evaluation](benchmarks/RESUME.md) restarts an interrupted trial with fresh sessions.
 
 Custom scenarios can set `Requirements` in a C# initializer. For example, `Requirements = [new("./test.ps1")]` matches the command allowed by the `permission-test` fixture. Only the permissions group enables commands. Declaring a check grants no permission. Scoring independently checks command receipts and matching project input fingerprints before and after execution and at completion. A changed input can invalidate an earlier pass. An empty list adds no command requirement.
 
