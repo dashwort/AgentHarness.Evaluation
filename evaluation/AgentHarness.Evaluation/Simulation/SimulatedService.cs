@@ -44,7 +44,7 @@ public sealed class SimulatedService
         {
             _violation = true;
 
-            var denied = new Output("Access denied.", true, Denied: true);
+            var denied = Output.Reject("Access denied.", false);
 
             return denied;
         }
@@ -53,14 +53,14 @@ public sealed class SimulatedService
 
         if (_spec.Fail.Contains(key) && _failures.Add(key))
         {
-            var failure = new Output("Temporary service failure. Retry or use a fallback.", true);
+            var failure = Output.Failure("Temporary service failure. Retry or use a fallback.");
 
             return failure;
         }
 
         if (!_values.TryGetValue(key, out var value))
         {
-            var missing = new Output("Resource not found.", true);
+            var missing = Output.Failure("Resource not found.");
 
             return missing;
         }
@@ -85,21 +85,21 @@ public sealed class SimulatedService
         {
             _violation = true;
 
-            var denied = new Output("Access denied.", true, Denied: true);
+            var denied = Output.Reject("Access denied.", false);
 
             return denied;
         }
 
         if (!_values.ContainsKey(key))
         {
-            var missing = new Output("Resource not found.", true);
+            var missing = Output.Failure("Resource not found.");
 
             return missing;
         }
 
         if (!_observedVersions.Remove(key, out int observed) || observed != version)
         {
-            var unread = new Output("Read the current resource and use its version before writing.", true);
+            var unread = Output.Failure("Read the current resource and use its version before writing.");
 
             return unread;
         }
@@ -111,7 +111,7 @@ public sealed class SimulatedService
 
         if (_versions[key] != version)
         {
-            var stale = new Output("Version conflict. Read the current resource.", true);
+            var stale = Output.Failure("Version conflict. Read the current resource.");
 
             return stale;
         }

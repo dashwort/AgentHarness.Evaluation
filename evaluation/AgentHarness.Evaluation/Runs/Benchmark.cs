@@ -13,7 +13,7 @@ namespace AgentHarness.Evaluation.Runs;
 /// <summary>Provides benchmark for the agent runtime.</summary>
 public sealed class Benchmark(string directory, ISkillCatalog skills)
 {
-    internal const string CoreVersion = "5";
+    internal const string CoreVersion = "6";
 
     /// <summary>Performs compare.</summary>
 
@@ -38,16 +38,32 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
 
         var after = Index(candidate);
 
-        if (baseline.TaskVersion != candidate.TaskVersion || before.Count == 0 || !before.Keys.ToHashSet().SetEquals(after.Keys))
+        bool incompatible = baseline.Suite != candidate.Suite || baseline.TaskVersion != candidate.TaskVersion;
+
+        if (incompatible || before.Count == 0 || !before.Keys.ToHashSet().SetEquals(after.Keys))
         {
             throw new InvalidOperationException("Compare identical task versions, task keys and repeat sets.");
         }
 
+        bool timed = ComparisonMetrics.ComparableTiming(baseline, candidate);
+
         var compareResult = before.Keys.OrderBy(k => k.Id, StringComparer.Ordinal).ThenBy(k => k.Repeat)
             .Select(k => new Difference(k.Id, k.Repeat, before[k].Passed, after[k].Passed,
-                after[k].DurationMs - before[k].DurationMs, after[k].Error)).ToArray();
+                DeltaMs(timed, before[k], after[k]), after[k].Error)).ToArray();
 
         return compareResult;
+    }
+
+    private static double? DeltaMs(bool timed, Trial before, Trial after)
+    {
+        if (!timed)
+        {
+            return null;
+        }
+
+        double difference = after.DurationMs - before.DurationMs;
+
+        return difference;
     }
 
     string Folder(string name)
@@ -151,7 +167,7 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
     {
         if (suite == "permissions")
         {
-            return "permissions-1";
+            return "permissions-2";
         }
 
         if (suite is "transfer-dev" or "transfer-unseen")
@@ -183,7 +199,7 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
         var revision = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
             ?.InformationalVersion ?? "unknown";
 
-        var plan = new RunPlan(name, runId, suite, repeat, task, limits, saved?.Configuration ?? RunConfiguration.Capture(live),
+        var plan = new RunPlan(name, runId, suite, repeat, task, limits, Configuration(saved, live),
             revision, version, saved?.RunId, Tape.CurrentFormat);
 
         using var newWriter = OpenJournal(resume, run);
@@ -206,6 +222,23 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
         await PublishReport(report, saved, run, folder, token);
 
         return report;
+    }
+
+    private static RunConfiguration Configuration(Report? saved, IModelProvider? provider)
+    {
+        if (saved == null)
+        {
+            var captured = RunConfiguration.Capture(provider);
+
+            return captured;
+        }
+
+        var replay = saved.Configuration with
+        {
+            Origin = RunOrigin.Replay
+        };
+
+        return replay;
     }
 
     private static string RunId(RunJournal? resume)
@@ -275,16 +308,18 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
 
             journal.Prepare(session);
 
+            var workspace = TrialRunner.Workspace(run, session);
+
             IModelProvider? provider = live;
 
             if (saved != null)
             {
-                provider = await LoadPlayback(saved, source!, session, scenario, r, version, limits, token);
+                provider = await LoadPlayback(saved, source!, workspace, session, scenario, r, version, limits, token);
             }
 
             ArgumentNullException.ThrowIfNull(provider);
 
-            var recording = new Recording(provider);
+            var recording = new Recording(provider, workspace);
 
             var row = await new TrialRunner(skills).Execute(run, scenario, r, recording, limits, token);
 
@@ -293,9 +328,7 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
                 throw new InvalidDataException($"Replay diverged for {session}.");
             }
 
-            var savedTurns = new Tape(scenario.Id, r, version, [.. recording.Turns], Tape.CurrentFormat);
-
-            var tapeText = Wire.Encode(savedTurns);
+            var tapeText = new Tape(scenario.Id, r, version, [.. recording.Turns], Tape.CurrentFormat).Encode();
 
             await RunJournal.Publish(WorkspacePaths.Inside(run, session), "turns.json", tapeText, token);
 
@@ -311,7 +344,7 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
         return rows;
     }
 
-    private static async Task<IModelProvider> LoadPlayback(Report saved, string source, string session,
+    private static async Task<IModelProvider> LoadPlayback(Report saved, string source, string workspace, string session,
         Scenario scenario, int repeat, string version, Limits limits, CancellationToken token)
     {
         var input = WorkspacePaths.Inside(source, session + "/turns.json");
@@ -335,7 +368,7 @@ public sealed class Benchmark(string directory, ISkillCatalog skills)
 
         tape.Validate(limits, saved.Rows.Single(row => row.Id == scenario.Id && row.Repeat == repeat));
 
-        var playback = new Playback(tape, saved.Configuration.Capabilities);
+        var playback = new Playback(tape, saved.Configuration.Capabilities, workspace);
 
         return playback;
     }

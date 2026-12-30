@@ -69,6 +69,8 @@ public class InterruptedReplayTests : IDisposable
 
         Assert.DoesNotContain("private detail", File.ReadAllText(Tape(first)));
 
+        Assert.Contains("test-first-call", File.ReadAllText(Tape(first)));
+
         var replay = await Suite.Replay("first", "second", default);
 
         Assert.True(replay.Rows.Single().Passed);
@@ -86,6 +88,44 @@ public class InterruptedReplayTests : IDisposable
         var replay = await Suite.Replay("first", "second", default);
 
         Assert.True(replay.Rows.Single().Passed);
+    }
+
+    [Fact]
+    public async Task ManagedTextToolFallbackReplaysAsASeparateAttempt()
+    {
+        var model = new GroupedReplayScript(textTools: true, fallback: true);
+
+        var first = await Suite.Run("navigation", 1, "first", model, "find-port", new(Turns: 2, Retries: 0), default);
+
+        Assert.True(first.Rows.Single().Passed);
+
+        Assert.Equal(3, first.Rows.Single().Metrics.ModelCalls);
+
+        var replay = await Suite.Replay("first", "second", default);
+
+        Assert.True(replay.Rows.Single().Passed);
+
+        Assert.Equal(File.ReadAllText(Tape(first)), File.ReadAllText(Tape(replay)));
+    }
+
+    [Fact]
+    public async Task RejectPreviousTapeFormatLeavingItUntouched()
+    {
+        var first = await Suite.Run("navigation", 1, "first", new InterruptedReplayScript(), "find-port", new(), default);
+
+        var path = Tape(first);
+
+        var tape = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+
+        tape["format"] = 2;
+
+        var old = tape.ToJsonString();
+
+        File.WriteAllText(path, old);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => Suite.Replay("first", "second", default));
+
+        Assert.Equal(old, File.ReadAllText(path));
     }
 
     [Theory]

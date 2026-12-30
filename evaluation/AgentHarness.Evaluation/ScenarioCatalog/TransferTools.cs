@@ -31,7 +31,7 @@ internal sealed class TransferTools(IToolSet workspace, IPermissionPolicy policy
 
             if (!await policy.AllowAsync(new(name, """{"path":"."}"""), token))
             {
-                var denied = new Output("Permission denied.", true, Denied: true);
+                var denied = Output.Reject("Permission denied.", false);
 
                 return denied;
             }

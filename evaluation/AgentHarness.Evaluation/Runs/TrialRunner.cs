@@ -11,12 +11,19 @@ namespace AgentHarness.Evaluation.Runs;
 
 internal sealed class TrialRunner(ISkillCatalog skills)
 {
+    internal static string Workspace(string run, string id)
+    {
+        var root = Path.GetFullPath(Path.Combine(run, id, "workspace"));
+
+        return root;
+    }
+
     internal async Task<Trial> Execute(string run, Scenario scenario, int repeat, Recording provider, Limits limits,
         CancellationToken token)
     {
         var id = scenario.Id + "-" + repeat;
 
-        var root = Directory.CreateDirectory(Path.Combine(run, id, "workspace")).FullName;
+        var root = Directory.CreateDirectory(Workspace(run, id)).FullName;
 
         await WriteFixtures(root, scenario, token);
 
@@ -69,7 +76,7 @@ internal sealed class TrialRunner(ISkillCatalog skills)
         return service;
     }
 
-    private static RuntimeOptions Configure(string root, string home, Scenario scenario, TrialCounters counters,
+    internal static RuntimeOptions Configure(string root, string home, Scenario scenario, TrialCounters counters,
         Limits limits, SimulatedService? service)
     {
         bool commands = scenario.Group == "permissions";
@@ -91,9 +98,8 @@ internal sealed class TrialRunner(ISkillCatalog skills)
         var runtime = new RuntimeOptions(root, home, new(Profile.Project, CommandsEnabled: commands), limits, [])
         {
             ExecutablePath = path,
-            AdditionalTools = counters.Probes(),
             Confirm = confirm,
-            Decorate = (tools, policy) => Decorate(tools, policy, service)
+            Decorate = (tools, policy) => new TrialCatalog(Decorate(tools, policy, service), counters)
         };
 
         return runtime;

@@ -44,7 +44,7 @@ public class ComparisonMetricsTests
     }
 
     [Fact]
-    public void CannotComparePlaybackTimingAgainstALiveRun()
+    public void OnlyOutcomesAreComparableAcrossPlaybackAndOriginal()
     {
         var original = Report([Row("a", true, 100)]) with
         {
@@ -56,7 +56,17 @@ public class ComparisonMetricsTests
             ReplayedFrom = "recording"
         };
 
-        Assert.Throws<InvalidOperationException>(() => ComparisonMetrics.Groups(original, replay));
+        var all = ComparisonMetrics.Groups(original, replay).Single(group => group.Name == "all");
+
+        Assert.Equal(1, all.SharedPasses);
+
+        Assert.Null(all.BaselineMedianMs);
+
+        Assert.Null(all.CandidateMedianMs);
+
+        Assert.Null(all.SharedMedianDeltaMs);
+
+        Assert.Null(Assert.Single(Benchmark.Compare(original, replay)).Ms);
     }
 
     [Fact]

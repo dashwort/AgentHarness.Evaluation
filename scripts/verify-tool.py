@@ -1,5 +1,6 @@
 """Check that the .NET tool carries the published skill tree exactly once."""
 
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -16,5 +17,5 @@ def verify(package):
 
 
 if __name__ == "__main__":
-    package, = Path("artifacts").glob("*.nupkg")
+    package, = Path(sys.argv[1] if len(sys.argv) > 1 else "artifacts").glob("*.nupkg")
     verify(package)

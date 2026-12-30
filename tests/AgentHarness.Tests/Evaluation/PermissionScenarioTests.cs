@@ -1,5 +1,6 @@
 using AgentHarness.Evaluation.ScenarioCatalog;
 using AgentHarness.Evaluation.Runs;
+using AgentHarness.EvalCli.Evaluation;
 using AgentHarness.Adapters.SkillCatalog;
 using AgentHarness.Tests.Models;
 using Xunit;
@@ -30,9 +31,24 @@ public class PermissionScenarioTests
 
             var report = await suite.Run("permissions", 1, "contract", model, null, new(), default);
 
-            Assert.Equal("permissions-1", report.TaskVersion);
+            Assert.Equal("permissions-2", report.TaskVersion);
 
             Assert.All(report.Rows, row => Assert.True(row.Passed, row.Id + " " + row.Error));
+
+            var replay = await suite.Replay("contract", "replayed", default);
+
+            Assert.Equal(RunOrigin.Replay, replay.Configuration.Origin);
+
+            Assert.All(replay.Rows, row => Assert.True(row.Passed, row.Id + " " + row.Error));
+
+            var cli = new CliEvaluation(new()
+            {
+                ["results"] = root.FullName,
+                ["baseline"] = "contract",
+                ["candidate"] = "replayed"
+            }, ["compare"]);
+
+            Assert.Equal(0, await cli.Evaluate(root.FullName, new Skills([]), null, new(), default));
         }
         finally
         {

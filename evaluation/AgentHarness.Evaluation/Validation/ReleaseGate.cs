@@ -74,7 +74,7 @@ public static class ReleaseGate
             errors.Add("Use the full current core suite.");
         }
 
-        if (report.Configuration is not { Scripted: false } || report.ReplayedFrom != null)
+        if (report.Configuration is not { Origin: RunOrigin.Live, Scripted: false } || report.ReplayedFrom != null)
         {
             errors.Add("Only live model measurements qualify.");
         }
@@ -119,7 +119,8 @@ public static class ReleaseGate
             return true;
         }
 
-        if (row.Metrics.Actions <= 0 && scenario.Script.Any(delta => delta.Call != null))
+        // Every core scenario requires at least one action.
+        if (row.Metrics.Actions <= 0)
         {
             return true;
         }

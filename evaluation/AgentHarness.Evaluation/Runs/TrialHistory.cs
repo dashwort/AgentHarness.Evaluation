@@ -10,19 +10,14 @@ internal static class TrialHistory
 
         int invalid = 0;
 
-        foreach (var message in state.History)
+        foreach (var receipt in state.Evidence)
         {
-            if (message.Role != "user" || message.Receipt is not { } receipt)
-            {
-                continue;
-            }
-
-            if (receipt.Name == BuiltinToolNames.SearchTools)
+            if (receipt.Tool == BuiltinToolNames.SearchTools)
             {
                 discovery++;
             }
 
-            if (receipt.Code == ToolResultCode.InvalidArguments)
+            if (receipt.Result == ToolResultCode.InvalidArguments)
             {
                 invalid++;
             }

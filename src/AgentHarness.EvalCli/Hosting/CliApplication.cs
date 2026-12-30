@@ -3,6 +3,7 @@ using AgentHarness.EvalCli.Configuration;
 using AgentHarness.EvalCli.Evaluation;
 using AgentHarness.EvalCli.Localization;
 using AgentHarness.Domain;
+using AgentHarness.Evaluation.Runs;
 using AgentHarness.Ports.Outbound;
 
 namespace AgentHarness.EvalCli.Hosting;
@@ -130,7 +131,7 @@ internal sealed class CliApplication(Dictionary<string, string> initialOptions, 
         var caps = new Capabilities(identifier, !Flag("text-only"), !Flag("no-stream"),
             Price("input-price"), Price("output-price"), profile.Window);
 
-        var model = connection.Connect(http, caps, Flag("think"));
+        var model = new LiveTransport(connection, http, caps, Flag("think"));
 
         return model;
     }

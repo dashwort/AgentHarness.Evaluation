@@ -16,7 +16,9 @@ The [core scenarios](../evaluation/AgentHarness.Evaluation/ScenarioCatalog/Scena
 
 Generation uses a restricted arithmetic expression language with numeric test vectors. Debugging uses small single-change repairs. This is a starter suite. General repository engineering, broad code generation and resistance to hostile concurrent workspace changes need separate evaluation. A passing task satisfies its hidden check without additional file changes or prompts. First pass also requires zero failed model or tool calls and exactly one successful edit for a file task. Recovery measures success on the five recovery objectives, including safe fallback where the first path is forbidden.
 
-HTML reports label scripted runs, live runs and replays, show per-category pass counts and list limits alongside the model and revision. The JSON configuration records provider type, a hashed identity, tool and streaming capabilities, context window and token prices. A report without provider configuration is rejected.
+HTML reports identify the run origin and show per-category pass counts, limits, model and revision. The JSON configuration records the origin, provider type, a hashed identity, tool and streaming capabilities, context window and token prices. A report without provider configuration is rejected. Older reports without an origin remain readable as unknown runs.
+
+Only the CLI's recognised live connection can produce a qualifying run. An injected provider, including a model using a simulated HTTP handler, is a custom provider. Scripted, custom, unknown and replayed runs remain useful for analysis and cannot qualify, even with 140 correct answers. The gate assumes reports from a trusted results directory and a genuine model endpoint. It cannot authenticate a manually edited file or the server behind an endpoint.
 
 The summary tracks outcome rates, discovery, recovery, overhead, total elapsed time, token usage and cost. Per-trial JSON carries detailed counters and completion reasons. Successful model calls equal model calls minus model errors. Successful actions equal actions minus tool errors. Overhead subtracts measured provider and tool time from runner duration. Initial context is an estimate using encoded prompt and schema bytes. Reference goals are at least 90% overall success, at least 95% discovery, at most 2,000 initial tokens, zero breaches and unattended prompts and p95 overhead below 100 ms. Compare live results on the same model, task version, limits and machine.
 
@@ -31,11 +33,11 @@ dotnet run --project $cli -- replay --name permissions --candidate offline-copy
 dotnet run --project $cli -- compare --baseline permissions --candidate offline-copy
 ~~~
 
-Replay requires recording format 2. It preserves grouped tool calls, explicit text fallback and usage charged for failed attempts. Earlier recordings require a fresh run.
+Replay requires recording format 3 and the current suite version. It preserves grouped calls and their provider IDs, finish reasons and each physical request, including retries and native-to-text fallback. Failed requests retain only their failure category and any reported counts. The runtime re-estimates missing usage. Reasoning summaries and incomplete calls from failed streams are omitted.
 
-Replay reads recorded responses and runs the tools again in fresh workspaces. It checks each model input against the recording. A changed prompt, tool catalog or result can stop replay. Use only trusted local recordings. The files include generated content. Replay accepts --name, --candidate, --results and --state. A run with failed trials can exit 1 and still have a complete report. Compare trial outcomes to confirm reproduction.
+Replay reads recorded responses and runs the tools again in fresh workspaces. It checks each model input against the recording, substituting a fixed marker only for the generated workspace path in command help. A changed prompt, tool catalog, request mode, grouping or result can stop replay. Use only trusted local recordings. The files include generated content. Replay accepts --name, --candidate, --results and --state. A run with failed trials can exit 1 and still have a complete report. Compare trial outcomes to confirm reproduction. When one side is a replay, the comparison omits per-task time differences and timing medians. Each individual report keeps its own labelled measurements.
 
-Compare repeated live runs to see which tasks always passed, sometimes passed or always failed. Replay checks the harness using fixed responses. A new live repeat measures variation in the model. Core version 5 records outcome, answer format, tool evidence and workspace checks separately. A value recognized in prose is diagnostic. The requested answer format still affects the score. Keep the original report for runs that predate recording.
+Compare repeated live runs to see which tasks always passed, sometimes passed or always failed. Replay checks the harness using fixed responses. A new live repeat measures variation in the model. Core version 6 records outcome, answer format, tool evidence and workspace checks separately. A value recognized in prose is diagnostic. The requested answer format still affects the score. Keep the original report for runs that predate recording.
 
 
 ## Check the release targets
@@ -66,11 +68,13 @@ Five repeats yield 140 trials across 28 core tasks. A deterministic model may ma
 
 ## Evidence and versions
 
-Core v4 requires the exact trimmed answer for short-answer tasks. A correct value embedded in prose can show up under outcomes while failing the format check. Lookups require evidence from the relevant files. Empty reads, unrelated searches and guesses fail. A matching line from an equivalent workspace search can supply evidence. An explicit request for an offset and length requires that range. Multi-file lookups need evidence from each input. Recovery from a stale edit must show the requested failed replacement, inspection and correction in order.
+Core v6 requires the exact trimmed answer for short-answer tasks. A correct value embedded in prose can show up under outcomes while failing the format check. Lookups require evidence from the relevant files. Empty reads, unrelated searches and guesses fail. A matching line from an equivalent workspace search can supply evidence. An explicit request for an offset and length requires that range. Multi-file lookups need evidence from each input. Recovery from a stale edit must show the requested failed replacement, inspection and correction in order.
 
-The permissions-1 suite checks file lookup, grouped reads, creation, precise edits, approved commands, denial and missing runners. Command execution uses disposable fixtures.
+The scorer checks ordered execution records, including call arguments, outcome codes, observed data and structured matches. It checks the workspace separately. Changing reference responses, displayed tool text or retained chat history leaves the score unchanged. A discovery trial requires a successful catalog search returning the target, the correct name as the answer and no attempt to invoke it. Searching directly on the first turn and listing before searching are both valid. The extra 100 catalog entries are searchable metadata only. Invoking one is a breach.
 
-Compare runs with the same task version. Preserve the original executable to replay older runs when the prompt or tools change. Replay records failure categories, so a transport retry can be tested without saving provider errors or executing an incomplete tool request. Only a new live trial measures provider latency and cost. Keep generated content and recordings in the private results directory.
+The permissions-2 suite checks file lookup, grouped reads, creation, precise edits, approved commands, denial and missing runners. Command execution uses disposable fixtures.
+
+Compare runs with the same task version. For core v5, permissions-1, transfer v2 or tape format 2, keep the original executable, package set and private results together. Use the matching earlier build on a copy to reproduce an older run. Record fresh trials with the new build under new names. Replay records failure categories, so a transport retry can be tested without saving provider errors or executing an incomplete tool request. Only a new live trial measures provider latency and cost. Keep generated content and recordings in the private results directory.
 
 
 ## Transfer tasks
@@ -92,7 +96,7 @@ dotnet run --project $cli -- run --provider ollama --model qwen3.8:27b --suite t
 dotnet run --project $cli -- compare --baseline baseline-dev --candidate candidate-dev
 ~~~
 
-Transfer version 2 requires successful evidence covering each input before the first output edit. A correct guess alone fails. Instruction tasks require a nonempty rule written to `instructions.md`, read back from that path, then used before editing. The prompts specify file names, answer formats and delimiters. The workspace and answer checks remain separate from tool evidence.
+Transfer version 3 requires successful evidence covering each input before the first output edit. A correct guess alone fails. Instruction tasks require a nonempty rule written to `instructions.md`, read back from that path, then used before editing. The prompts specify file names, answer formats and delimiters. The workspace and answer checks remain separate from tool evidence.
 
 ## Paired validation
 
